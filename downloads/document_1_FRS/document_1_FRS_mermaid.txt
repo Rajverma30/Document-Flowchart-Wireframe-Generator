@@ -1,0 +1,140 @@
+flowchart TD
+  A([Start])
+  B[Load city configuration and policies]
+  C{Select user role}
+
+  A --> B --> C
+
+  C -- Rider --> D[Open customer app]
+  C -- Driver --> AP[Open driver app]
+  C -- Admin --> BY[Open admin panel]
+  C -- Super Admin --> CJ[Open super admin panel]
+
+  D --> E[Set language preferences]
+  E --> F{Is service available in current city and service hours}
+  F -- Yes --> H{Is rider gender set}
+  F -- No --> G[Show service unavailable message]
+  G --> CO[Update analytics and dashboards]
+
+  H -- Yes --> J[Enter pickup and drop location]
+  H -- No --> I[Prompt and save rider gender]
+  I --> J
+
+  J --> K{Is geolocation service available}
+  K -- Yes --> L[Fetch precise location and ETA]
+  K -- No --> M[Use fallback location and approximate ETA]
+  L --> N[Compute fare estimate and tax breakdown]
+  M --> N
+  N --> O[Display estimate and ETA]
+  O --> P{Confirm booking}
+  P -- Yes --> R[Apply same gender match rule in dispatch]
+  P -- No --> Q[Cancel request and return to home]
+  Q --> CO
+
+  R --> S[Search eligible drivers]
+  S --> T{Match found within SLA}
+  T -- Yes --> U[Share masked contact and pickup guidance]
+  T -- No --> V[Notify no match and offer retry]
+  V --> W{Retry requested}
+  W -- Yes --> S
+  W -- No --> CO
+
+  U --> X[Driver navigates to pickup]
+  X --> Y{Is geolocation service available}
+  Y -- Yes --> Z[Provide turn by turn navigation]
+  Y -- No --> AA[Provide fallback navigation guidance]
+  Z --> B1[Driver arrival at pickup]
+  AA --> B1
+  B1 --> B2{Rider cancels after driver arrival}
+  B2 -- Yes --> B3[Apply cancellation rules and fees]
+  B3 --> B4[Offer dispute ticket template]
+  B4 --> CO
+  B2 -- No --> AB[Secure pickup code verification at start]
+  AB --> AC{Pickup code verified}
+  AC -- Yes --> AD[Trip starts and masked communication enabled]
+  AC -- No --> AE[Prevent trip start and open support ticket]
+  AE --> CO
+
+  AD --> AF{Is SOS triggered}
+  AF -- Yes --> AG[Initiate incident response and notify trusted contact]
+  AG --> AH[Continue or end trip safely]
+  AF -- No --> AI[Trip completes]
+  AH --> AI
+  AI --> AJ[Calculate final fare and itemized receipt]
+  AJ --> AK{Is payment service available}
+  AK -- Yes --> AL[Charge selected payment method]
+  AK -- No --> AM[Apply offline or deferred payment]
+  AL --> AN[Send receipt and request rating]
+  AM --> AN
+  AN --> CO
+
+  AP --> AQ{Is KYC approved}
+  AQ -- Yes --> AR[Check document expiry and reminders]
+  AQ -- No --> AS[Upload KYC documents]
+  AS --> AT[Submit for admin review]
+  AT --> AU[Await approval notification]
+  AU --> AV{Approved}
+  AV -- Yes --> AR
+  AV -- No --> AW[Request resubmission]
+  AW --> AS
+
+  AR --> AX{Are documents expired}
+  AX -- Yes --> AY[Restrict online status and prompt renewal]
+  AY --> AZ[Upload renewed documents]
+  AZ --> BA[Submit for review]
+  BA --> BB{Approved}
+  BB -- Yes --> BC[Go online and accept rides]
+  BB -- No --> AY
+  AX -- No --> BC
+
+  BC --> BD[Receive same gender ride request]
+  BD --> BE{Accept request}
+  BE -- Yes --> BF[Navigate to pickup]
+  BE -- No --> BD
+  BF --> BG{Is geolocation service available}
+  BG -- Yes --> BH[Use GPS navigation]
+  BG -- No --> BI[Use fallback navigation guidance]
+  BH --> BJ[Verify pickup code]
+  BI --> BJ
+  BJ --> BK{Pickup code verified}
+  BK -- Yes --> BL[Start trip and enable masked contact]
+  BK -- No --> BM[Contact support and retry]
+  BM --> BJ
+
+  BL --> BN{Is SOS triggered}
+  BN -- Yes --> BO[Start incident flow and notify operations]
+  BO --> BP[Stabilize and continue or end trip]
+  BN -- No --> BQ[Complete trip]
+  BP --> BQ
+  BQ --> BR[Update driver wallet and payout statement]
+  BR --> BS{Within withdrawal window and limits}
+  BS -- Yes --> BT{Is payout service available}
+  BS -- No --> BW[Reject withdrawal and show reason]
+  BT -- Yes --> BU[Process bank transfer]
+  BT -- No --> BV[Queue payout and notify]
+  BU --> BX[Confirm driver notifications]
+  BV --> BX
+  BW --> BX
+  BX --> CO
+
+  BY --> BZ[Review KYC submissions]
+  BZ --> CA{Documents valid}
+  CA -- Yes --> CB[Approve KYC and set driver status active]
+  CA -- No --> CC[Reject KYC and request reupload]
+  CB --> CD[Configure pricing zones and service hours]
+  CC --> CD
+  CD --> CE[Manage audit logs and compliance]
+  CE --> CF[Handle incident tickets]
+  CF --> CG[Monitor expiry alerts and send reminders]
+  CG --> CH[Review cancellation disputes and apply rules]
+  CH --> CI[Publish configuration updates]
+  CI --> CO
+
+  CJ --> CK[Review city policies and governance changes]
+  CK --> CL{Approve changes}
+  CL -- Yes --> CM[Publish platform wide settings]
+  CL -- No --> CN[Schedule or reject changes]
+  CM --> CO
+  CN --> CO
+
+  CO --> CP([End])

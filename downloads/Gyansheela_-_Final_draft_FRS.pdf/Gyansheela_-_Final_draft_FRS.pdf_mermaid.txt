@@ -1,0 +1,17 @@
+flowchart TD
+A([Start])
+B(Functional Requirements Specification (FRS) - CRM System for Gyansheela Developers Ltd.)
+C(Introduction)
+D(Scope)
+E(Audience)
+F(System Overview)
+G(Functional Requirements)
+H(Dashboard Screen)
+
+A --> B
+B --> C
+B --> D
+B --> E
+B --> F
+B --> G
+G --> H

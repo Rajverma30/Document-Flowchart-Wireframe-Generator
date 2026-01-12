@@ -1,0 +1,1472 @@
+1. Author and Change Control
+
+1.1 Purpose of this Section
+
+1.1.1 This section defines the authorship, ownership, approval workflows, and formal change control mechanisms for the rapido Project Overview BRD for the product titled Rapido SafeMatch Rides. It establishes who is accountable for the content, how updates are proposed, reviewed, approved, and published, and how all changes are tracked, communicated, and audited throughout the project lifecycle.
+
+1.1.2 The intent is to ensure a single source of truth for business requirements, reduce ambiguity among stakeholders, and maintain a rigorous audit trail aligned with enterprise governance, regulatory compliance, and internal policies for safety, privacy, and financial controls.
+
+1.1.3 This section also specifies roles, responsibilities, timelines, and success measures for change management, along with templates and examples that illustrate how to submit change requests, evaluate their impact, and align them to release schedules across development, staging, and production environments.
+
+1.2 Document Metadata and Governance Overview
+
+1.2.1 The following table captures the official metadata for this BRD and provides a concise reference for identification, retrieval, and classification.
+
+Table 1.2.A Document Metadata
+| Field | Value |
+| Title | rapido Project Overview BRD |
+| Alternate Working Title | Rapido SafeMatch Rides Business Requirements Document |
+| Internal Code Name | RSMR BRD v1 |
+| Product Name | Rapido SafeMatch Rides |
+| Program | Mobility Platform Modernization and Safety Assurance |
+| Document ID | RSMR-BRD-001 |
+| Version | 1.1.1 Updated Baseline with Tech Stack and Core Features |
+| Security Classification | Confidential Internal Use Only |
+| Data Sensitivity | Customer PII references, financial flows and payout policies, matching policy controls |
+| Primary Owner | Product Owner, Rapido SafeMatch Rides |
+| Custodian Team | Business Analysis and Product Operations |
+| Document Repository | Corporate Confluence Space RSMR, Git-backed doc repository RSMR-docs |
+| Source of Truth | Confluence RSMR BRD page with versioned attachments and immutable PDF exports |
+| Publication Date | 2025-01-15 |
+| Next Review Date | 2025-03-31 |
+| Status | Approved Baseline |
+| Supersedes | RSMR BRD v1.1.0 for functional scope; adds explicit business purpose, core features, and tech stack |
+| Related Documents | PRD RSMR-PRD-001, Solution Architecture RSMR-ARCH-001, Security and Privacy Overview RSMR-SEC-001, Payout Operations SOP RSMR-FIN-OPS-001 |
+
+1.2.2 The above metadata must be reproduced verbatim in the cover of any derivative artifact to ensure that all teams refer to the same baseline.
+
+1.3 Authorship, Roles, and Responsibilities
+
+1.3.1 This BRD is a multi-disciplinary artifact. Ownership lies with Product; content is authored by Business Analysis in collaboration with Engineering, Design, Finance, Security, Legal, and Operations. The following table formalizes roles.
+
+Table 1.3.A Roles and Responsibilities for BRD Governance
+| Role | Name or Placeholder | Responsibilities | Decision Rights | Backup |
+| Product Owner | Product Owner, Rapido SafeMatch Rides | Defines scope, approves requirements, prioritizes changes, final sign-off for publication | Approve or reject scope-affecting changes | Project Manager |
+| Business Analyst Lead | BA Lead | Authors requirements, curates change requests, coordinates reviews, maintains traceability | Recommend approval, manage baselining | Senior BA |
+| Project Manager | PM | Schedules reviews, tracks actions, manages change calendar, ensures RACI adherence | Escalate conflicts, freeze content prior to release | Assistant PM |
+| Engineering Lead Backend | Backend Lead | Reviews technical feasibility, estimates impact on services and data models | Veto on infeasible timelines or unsafe changes | Senior Backend Engineer |
+| Engineering Lead Mobile | Mobile Lead | Reviews client feasibility, SDK dependencies, app store implications | Veto on mobile release risks | Senior Mobile Engineer |
+| Design Lead | UX UI Lead | Reviews user flows, accessibility, content tone, localization readiness | Veto on UX regressions or accessibility non-compliance | Senior Designer |
+| QA Lead | QA Lead | Defines acceptance criteria verifiability, test strategy, regression scope | Veto on untestable or untraceable requirements | Senior QA Engineer |
+| Security and Privacy Officer | Security Officer | Reviews privacy and security controls, data handling, logging | Veto on non-compliant data practices | Security Engineer |
+| Legal and Compliance Counsel | Legal Counsel | Reviews gender matching policy compliance, licensing, financial controls | Veto on regulatory non-compliance | Associate Counsel |
+| Finance and Payments Lead | Finance Lead | Validates payout logic, financial reconciliations, fee disclosures | Veto on financial control risks | Treasury Analyst |
+| Customer Support Manager | Support Manager | Validates support flows, SLAs, scripts, escalation paths | Recommend changes to reduce contact rate and risk | Support Supervisor |
+
+1.3.2 RACI definitions for key activities are captured below.
+
+Table 1.3.B RACI Matrix for BRD Governance Activities
+| Activity | Responsible R | Accountable A | Consulted C | Informed I |
+| Author initial BRD draft | Business Analyst Lead R | Product Owner A | Engineering Leads C, Design Lead C, Finance Lead C, Security Officer C, Legal Counsel C | PM I, Support Manager I |
+| Review and comment | All discipline leads R | Product Owner A | PM C | All stakeholders I |
+| Approve baseline | Product Owner R | Legal Counsel A for policy language, Security Officer A for data controls | Engineering Leads C, Finance Lead C | PM I, Support Manager I |
+| Change request triage | BA Lead R | Product Owner A | PM C, Engineering Leads C | Requestor I |
+| Impact analysis | Engineering Leads R, Finance Lead R, QA Lead R | PM A | Security Officer C, Design Lead C | Product Owner I |
+| Final approval for publication | Product Owner R | PM A for schedule and release coordination | Legal Counsel C, Security Officer C | All stakeholders I |
+| Archive and distribution | BA Lead R | PM A | IT Ops C | All stakeholders I |
+
+1.4 Version History and Changelog Protocol
+
+1.4.1 Versioning follows semantic format Major.Minor.Patch where Major denotes significant scope redefinition or policy changes, Minor denotes added sections or requirements that do not break prior commitments, and Patch denotes corrections, clarifications, or non-functional edits that do not alter scope or acceptance criteria.
+
+Table 1.4.A Version History
+| Version | Date | Editor | Summary of Change | Approval Reference | Publication Link |
+| 1.0.0 | 2025-01-15 | BA Lead | Initial baseline release of rapido Project Overview BRD for Rapido SafeMatch Rides | PO-SIGN-001, LEG-OK-001, SEC-OK-001 | Confluence RSMR BRD v1.0.0 PDF |
+| 1.0.1 | 2025-02-01 | BA Lead | Patch to clarify payout cutoff times, no scope change | PO-SIGN-002 | Confluence RSMR BRD v1.0.1 PDF |
+| 1.1.0 | 2025-03-05 | BA Lead | Added Scheduled Rides objective guardrails in Target State section, added KPI definitions | PO-SIGN-003, LEG-OK-002 | Confluence RSMR BRD v1.1.0 PDF |
+| 1.1.1 | 2025-03-20 | BA Lead | Added explicit business purpose, core feature set, technology stack, and deliverables. Updated platform terms from Flutter to React Native and backend stack to MERN. Refreshed core systems inventory and tooling map. | PO-SIGN-004 | Confluence RSMR BRD v1.1.1 PDF |
+
+1.4.2 Each published version includes a signed Approval Record, immutable PDF export, and an archive of source files with checksums recorded in the repository for tamper-evident verification.
+
+1.5 Approval Matrix and Delegation of Authority
+
+1.5.1 Approval thresholds vary by change type. Safety, legal, or policy changes mandate Legal and Security approvals. Financial control changes mandate Finance approval. Scope-affecting changes mandate Product Owner approval.
+
+Table 1.5.A Approval Matrix by Change Category
+| Change Category | Examples | Minimum Approvals Required | Delegation Rules | SLA to Decision |
+| Policy and Compliance | Gender matching language, data retention periods, consent flows | Legal Counsel, Security Officer, Product Owner | If Legal unavailable beyond SLA, escalate to Chief Legal within 24 hours | 5 business days |
+| Financial and Payouts | Daily withdrawal fees, cutoff times, reconciliation steps | Finance Lead, Product Owner | If Finance Lead unavailable, Treasury Head substitutes | 5 business days |
+| Functional Scope | New features impacting riders or drivers, matching logic updates | Product Owner, Engineering Leads, Design Lead | Engineering veto if feasibility risk high | 7 business days |
+| Non-functional | Performance SLOs, observability updates | Engineering Leads, SRE Lead, Product Owner | SRE Lead may approve minor telemetry changes | 5 business days |
+| Documentation Only | Grammar corrections, clarifications without scope change | BA Lead, PM | Fast-track with same-day approval | 2 business days |
+
+1.6 Change Classification, Priority, and Severity
+
+1.6.1 Changes are classified as Major, Minor, or Patch. Priority is scored using urgency and impact to safety, compliance, revenue, or user experience.
+
+Table 1.6.A Change Classification Guide
+| Classification | Description | Typical Triggers | Review Depth | Release Path |
+| Major | Alters core scope, policy, or commitments | Shift in matching policy rules, new payout method | Full cross-functional review | Next major release window with full regression |
+| Minor | Adds detail or new optional capability | New admin report, additional notification | Targeted review by impacted teams | Next minor release or hotfix by exception |
+| Patch | Corrects text or non-functional clarification | Typos, link updates, example refinement | BA led quick review | Same-day or next business day |
+
+Table 1.6.B Priority Scoring Framework
+| Dimension | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| Safety and Compliance Risk | None | Minimal | Moderate | High | Critical |
+| Revenue Impact | None | Low | Moderate | High | Severe |
+| Customer Experience Impact | Cosmetic | Minor inconvenience | Noticeable friction | Major friction | Blocking experience |
+| Effort to Implement | Trivial | Small | Medium | Large | Very large |
+| Final Priority Band | Sum of Safety, Revenue, Experience minus Effort factor; Priorities grouped as P1 Critical, P2 High, P3 Medium, P4 Low |
+
+1.7 Change Request Intake and Template
+
+1.7.1 All change requests must be submitted through the Change Request Form and logged in the Change Register with a unique identifier. The requestor must attach any supporting evidence such as incident IDs, analytics dashboards, or customer feedback summaries.
+
+Table 1.7.A Change Request Form Fields
+| Field | Description | Example |
+| CR ID | Unique identifier auto-generated | CR-RSMR-2025-0047 |
+| Title | Clear and concise change title | Clarify Driver Daily Withdrawal Cutoff Time Messaging |
+| Requestor | Person and function submitting | Support Manager, Customer Support |
+| Date Submitted | Calendar date | 2025-02-02 |
+| Change Category | Policy, Financial, Functional, Non-functional, Documentation | Financial |
+| Classification | Major, Minor, Patch | Patch |
+| Problem Statement | What issue merits this change | Drivers misunderstand cutoff time, increasing support contacts |
+| Proposed Change | Specific wording or requirement updates | Update payout screen to display local cutoff with time zone |
+| Impacted Sections | BRD sections by number | 14 Payment Terms, 16 Payment Details |
+| Dependencies | Systems or teams affected | Mobile, Backend Payout Service, Localization |
+| Risk Assessment | Safety, legal, financial, ops risk | Low safety risk, Medium ops risk if not clarified |
+| Benefit Hypothesis | Expected outcomes | Reduce payout-related contacts by 20 percent |
+| Acceptance Criteria | Testable outcomes | Time zone displayed correctly per locale; copy reviewed by Legal |
+| Target Release Window | Proposed release slot | February Patch Release Window R2 |
+| Attachments | Evidence or mockups | Screenshot drafts, support ticket analysis |
+
+1.8 Change Register and Status Tracking
+
+1.8.1 The Change Register is the central log of all requests. It is maintained by the BA Lead and reviewed in weekly governance meetings.
+
+Table 1.8.A Change Register Snapshot
+| CR ID | Title | Category | Class | Status | Owner | Opened | Target Release | Notes |
+| CR-RSMR-2025-0047 | Clarify Driver Withdrawal Cutoff Time Messaging | Financial | Patch | Approved | BA Lead | 2025-02-02 | Feb R2 | Legal reviewed copy |
+| CR-RSMR-2025-0038 | Add Scheduled Rides to Scope Overview | Functional | Minor | Under Review | Product Owner | 2025-01-28 | Mar R1 | Requires feasibility review |
+| CR-RSMR-2025-0030 | Update Data Retention Timeline Reference | Policy | Patch | Implemented | Security Officer | 2025-01-20 | Jan R3 | Published in v1.0.1 |
+
+1.9 Change Impact Assessment and Sign-off
+
+1.9.1 Each change undergoes multi-dimensional impact assessment. Quantitative estimates are provided for schedule, cost, and risk. Qualitative analysis covers brand, inclusivity, and operational complexity.
+
+Table 1.9.A Impact Assessment Matrix
+| Factor | Low Impact Indicator | Medium Impact Indicator | High Impact Indicator | Assessment Method |
+| Schedule | Less than 2 person days | 2 to 10 person days | Greater than 10 person days or cross-team critical path | Delivery estimates vetted by Engineering Leads |
+| Cost | No budget change | Reallocation within team budgets | Additional budget or vendor costs | Finance review and PM budget tracker |
+| Risk Safety Compliance | No policy touch | Clarifications to policy | Policy change or legal review required | Legal and Security assessment |
+| UX and Accessibility | No flow change | Copy and layout updates | New flow or accessibility risk | Design review and accessibility check |
+| Data and Privacy | No new data | New optional attribute | New PII or longer retention | Security and Privacy review |
+| Release Complexity | Config only | Code change single repo | Multi-repo and migration dependencies | PM release plan and SRE risk log |
+
+Table 1.9.B Sign-off Record Example
+| CR ID | Approvers Required | Approvals Collected | Date | Notes |
+| CR-RSMR-2025-0047 | Product Owner, Finance Lead, Legal Counsel | PO yes, Finance yes, Legal yes | 2025-02-05 | Copy conforms to jurisdictional guidelines |
+
+1.10 Document Baseline, Publication, and Archiving
+
+1.10.1 Baseline creation occurs after completion of cross-functional review and final approvals. Publication includes posting the immutable PDF export and updating the Document ID index. Archived versions remain accessible for audit and rollback.
+
+Table 1.10.A Publication Checklist
+| Step | Description | Owner | Evidence of Completion |
+| Verify approvals | Ensure all matrices and required signatures present | PM | Approval record attached |
+| Update version | Increment semantic version and header fields | BA Lead | BRD header shows correct version |
+| Export PDF | Create immutable PDF with checksum | BA Lead | SHA checksum stored in repository |
+| Publish and notify | Post to Confluence and notify distribution list | PM | Email notification archived |
+| Archive prior version | Move older version to archive folder with index | BA Lead | Archive index updated |
+
+1.11 Distribution List and Access Permissions
+
+1.11.1 Access to the BRD is restricted to employees and approved partners under NDA. The distribution list controls edit, comment, and view permissions.
+
+Table 1.11.A Distribution and Permissions
+| Group or Role | Permission Level | Rationale |
+| Product and BA Team | Edit | Primary authors and custodians |
+| Engineering Teams | Comment | Provide technical feedback and impact estimates |
+| Design Team | Comment | Validate UX and content requirements |
+| QA Team | Comment | Trace acceptance criteria to tests |
+| Security and Legal | Comment | Ensure compliance and policy accuracy |
+| Finance and Payments | Comment | Validate payout flows and controls |
+| Support Operations | View | Ensure alignment of scripts and flows |
+| External Vendors under NDA | View on request | Limited to relevant sections and time-bound |
+
+1.12 Tools, Repositories, and Reference Systems
+
+1.12.1 The governance process depends on a specific tool stack. The following table maps activities to systems of record.
+
+Table 1.12.A Tooling and Systems Map
+| Activity | System of Record | Reference |
+| Authoring and review | Confluence Space RSMR | Confluence link stored in Document Repository |
+| Version storage and checksum | Git repository RSMR-docs | Tag naming RSMR-BRD-vX.Y.Z |
+| Change request intake | JIRA RSMR-CR board | Issue type Change Request with CR ID |
+| Approvals | Confluence approvals and DocuSign | Approval artifact attached to CR |
+| Communication | Email DL RSMR-Governance and Slack channel RSMR-governance | Meeting notes stored weekly |
+| Release calendar | PMO Calendar RSMR-Releases | Monthly and quarterly windows |
+| Audit logs | Confluence page versions and Git commit history | Quarterly export to PDF for audit |
+| Source code hosting | GitHub org rapido with repos rn-rider, rn-driver, admin-react, api-gateway-node, services-node | Branching model GitFlow with protected main |
+| CI CD | GitHub Actions with reusable workflows | Mobile pipelines to App Store Connect and Play Console, web and API to staging prod |
+| Mobile distribution | Apple App Store and Google Play tracks | Internal, Beta, Production tracks |
+| Crash reporting | Sentry and Firebase Crashlytics | Linked to release tags and commit SHAs |
+| Infrastructure | Terraform for IaC, Kubernetes for services, MongoDB Atlas | Environment per region with data residency flags |
+
+1.13 Governance SLAs and Cadence
+
+1.13.1 Regular forums ensure timely review and decision-making. SLAs guarantee predictable turnaround for change proposals.
+
+Table 1.13.A Governance Forums and Cadence
+| Forum | Purpose | Participants | Frequency | Outputs |
+| Weekly BRD Review | Evaluate open CRs, set priorities | BA Lead, PO, PM, Eng Leads, Legal, Security, Finance, Design, QA | Weekly | Decisions on CR status and owners |
+| Monthly Baseline Review | Validate readiness for next baseline | Same as above plus SRE | Monthly | Go or no-go for baseline publication |
+| Quarterly Policy Review | Deep dive on policy compliance and risk | Legal, Security, Product, Finance | Quarterly | Policy update recommendations |
+| Release Readiness Review | Confirm scope for release window | PM, Eng Leads, QA, Support | Bi-weekly or per release | Confirmed scope and rollback plan |
+
+Table 1.13.B SLA Targets for Change Processing
+| Step | SLA | Owner |
+| Triage after submission | Within 2 business days | BA Lead |
+| Initial impact outline | Within 3 business days of triage | Engineering Leads and Finance Lead |
+| Legal and Security review if needed | Within 5 business days | Legal Counsel and Security Officer |
+| Final approval decision | Within 7 business days of full review | Product Owner and accountable approvers |
+| Publication of approved patch changes | Within 2 business days of approval | BA Lead and PM |
+
+1.14 Examples of Typical Changes and How They Flow
+
+1.14.1 Example A Documentation Patch Without Scope Change
+1.14.1.1 Problem statement Support reports confusion among drivers on the meaning of same-day settlement versus bank posting times.
+1.14.1.2 Change request CR-RSMR-2025-0050 clarifies language in Payment Terms to include local holiday rules and expected posting time ranges.
+1.14.1.3 Impact assessment Patch, low risk, no code change, localization review required.
+1.14.1.4 Approvals Product Owner and Finance Lead approve; Legal confirms non-material policy update.
+1.14.1.5 Publication Included in v1.0.1 patch with notification to Support and Finance.
+
+1.14.2 Example B Minor Functional Addition
+1.14.2.1 Problem statement Riders request a visual confirmation step before trip start to reduce pickup mismatches.
+1.14.2.2 Change request CR-RSMR-2025-0041 adds a pre-trip pickup code display requirement in both apps, no policy changes.
+1.14.2.3 Impact assessment Minor, medium effort, affects React Native mobile apps and Node backend trip start API, QA regression required.
+1.14.2.4 Approvals Product Owner, Engineering Leads, Design Lead, QA Lead.
+1.14.2.5 Release path Planned for the next minor release with A B toggle in feature flags.
+
+1.14.3 Example C Major Policy Change Consideration
+1.14.3.1 Problem statement Regional regulator requires opt-in language adjustments for same-gender matching wording to ensure compliance with anti-discrimination rules.
+1.14.3.2 Change request CR-RSMR-2025-0067 proposes new consent copy and regional configuration toggles.
+1.14.3.3 Impact assessment Major, legal oversight, security review for consent storage, design and localization updates.
+1.14.3.4 Approvals Legal Counsel, Security Officer, Product Owner, PM for release plan.
+1.14.3.5 Release path Scheduled for quarterly major release after comprehensive testing and stakeholder communications.
+
+1.15 Risks and Controls Specific to Change Governance
+
+1.15.1 Risks include unauthorized edits, scope creep, compliance drift, conflicting approvals, and missed publication steps. Controls are defined below.
+
+Table 1.15.A Change Governance Risk and Control Matrix
+| Risk | Likelihood | Impact | Control | Owner |
+| Unauthorized edits to BRD | Low | High | Restrict edit access, require approvals, maintain Git checksums | PM and BA Lead |
+| Scope creep without traceability | Medium | High | Mandatory CR submission, RACI enforcement, scope freeze prior to release | Product Owner |
+| Compliance drift in policy language | Medium | High | Quarterly policy review, Legal veto rights, approval matrix enforcement | Legal Counsel |
+| Conflicting stakeholder approvals | Medium | Medium | Escalation to PMO Steering Committee, tie-breaker rule by Product Owner | PM |
+| Missed publication checklist steps | Low | Medium | Publication checklist and audit log, dual sign-off for release notes | BA Lead and PM |
+| Localization errors in policy text | Medium | Medium | Localization QA gate, region SME sign-off | Design Lead and QA Lead |
+
+1.16 Key Performance Indicators for Change Management
+
+1.16.1 The following KPIs quantify the health and efficiency of the BRD governance process.
+
+Table 1.16.A Change Governance KPIs
+| KPI | Definition | Target | Data Source |
+| CR Cycle Time | Days from submission to final decision | P1 less than or equal to 7 days, P2 less than or equal to 10 days, P3 less than or equal to 15 days | JIRA CR board |
+| Approval SLA Compliance | Percentage of approvals within SLA | Greater than or equal to 95 percent | Confluence approvals |
+| Patch Publication Latency | Days from approval to publication for patches | Less than or equal to 2 days | PM publication log |
+| Rework Rate | Percentage of CRs requiring resubmission | Less than or equal to 10 percent | JIRA CR statuses |
+| Audit Findings | Number of material findings per quarter | 0 | Internal audit reports |
+| Support Contact Reduction after Documentation Changes | Relative decrease in tickets related to clarified topics | Greater than or equal to 20 percent within 30 days | Support analytics |
+
+1.17 Assumptions, Constraints, and Compliance Alignment
+
+1.17.1 Assumptions
+1.17.1.1 All stakeholders have access to the tools and repositories documented in this section.
+1.17.1.2 Legal and Security teams maintain current knowledge of jurisdictional requirements affecting same-gender matching and financial services.
+1.17.1.3 Release windows are honored and communicated at least two weeks in advance to plan publication.
+
+1.17.2 Constraints
+1.17.2.1 Policy language changes require Legal approval and may not be fast-tracked.
+1.17.2.2 Financial controls changes require Finance and Treasury validation to protect reconciliation integrity.
+1.17.2.3 Accessibility and localization updates may require additional time for translation, review, and testing.
+
+1.17.3 Compliance Alignment
+1.17.3.1 This governance process aligns with enterprise document control standards, privacy regulation obligations for consent records, and audit readiness for safety and payout features.
+1.17.3.2 Immutable publication artifacts and approval records satisfy internal and external audit expectations, including proof of controlled change histories.
+
+1.18 Traceability to Requirements, Tests, and Releases
+
+1.18.1 Every requirement introduced or modified through a change request must include a Requirement ID and a reference link to its acceptance criteria and associated test cases. The traceability chain is maintained in the BRD and mirrored in the QA test management system.
+
+Table 1.18.A Traceability Linkage Example
+| Requirement ID | Section Reference | CR Source | Test Case IDs | Release Tag |
+| RSMR-REQ-0102 | 12 Business Rules and Acceptance Criteria | CR-RSMR-2025-0041 | TC-RSMR-APP-1123 to 1127 | App Release RSMR-iOS-1.7.0 and RSMR-Android-1.7.0 |
+| RSMR-REQ-0215 | 14 Payment Terms | CR-RSMR-2025-0047 | TC-RSMR-PAY-2071 to 2074 | Backend Payout Service 2.6.4 |
+
+1.19 Communication and Training
+
+1.19.1 Upon publication of a new BRD version, the PM circulates a Release Note summarizing changes, rationale, and required actions per team. Training is scheduled for Support agents when changes affect user-facing scripts or safety language.
+
+Table 1.19.A Publication Communication Plan
+| Audience | Message Type | Owner | Timing | Required Actions |
+| Engineering Teams | Release Note and JIRA updates | PM | Within 1 business day of publication | Align sprint backlogs and estimates |
+| Support | Policy and script update briefing | Support Manager | Within 3 business days | Update macros and knowledge base |
+| Finance | Payout and reconciliation notice | Finance Lead | Within 1 business day | Adjust reconciliation checks if applicable |
+| Legal and Security | Confirmed policy logs | Legal Counsel and Security Officer | Within 1 business day | Archive evidence of compliance |
+| Executives | Summary of material changes | Product Owner | Within 3 business days | Review strategic implications |
+
+1.20 Escalation and Exception Handling
+
+1.20.1 Escalation occurs when SLAs are at risk or when approvals conflict. The PM convenes an ad hoc decision forum with the Product Owner and accountable approvers. Exception handling permits emergency publication for safety or outage reasons with post-approval within 48 hours.
+
+Table 1.20.A Escalation Paths
+| Trigger | First Responder | Escalation Level 1 | Escalation Level 2 |
+| SLA breach risk greater than 24 hours | BA Lead | PM | Product Owner |
+| Approval conflict between Legal and Product | PM | Chief Legal | Steering Committee |
+| Emergency safety update required | Security Officer | Product Owner | CEO Delegate per policy |
+
+1.21 Audit Trail, Evidence, and Records Retention
+
+1.21.1 All approvals, checklists, change requests, and publication artifacts are retained for a minimum of 5 years or as required by regional regulations. Immutable exports are timestamped and checksum-verified.
+
+Table 1.21.A Records Retention
+| Record Type | Retention Period | Storage Location |
+| BRD Baselines and PDFs | 5 years minimum | Confluence and Git repository archive |
+| Approval Records | 5 years minimum | Confluence attachments and DocuSign vault |
+| Change Requests and Logs | 5 years minimum | JIRA RSMR-CR board with exports |
+| Meeting Minutes | 3 years minimum | Confluence meeting notes space |
+
+1.22 Example Publication Packet for a Minor Release
+
+1.22.1 An example packet includes the updated BRD v1.1.0 PDF, change log summary, sign-off records, release notes, and affected section diffs. This packet ensures that any stakeholder can quickly understand what changed and why.
+
+Table 1.22.A Contents of Publication Packet
+| Artifact | Description | Source |
+| BRD v1.1.0 PDF | Immutable published document | Confluence export |
+| Changelog Summary | Human-readable summary of changes by section | BRD section 1.4 |
+| Approval Records | Signed approvals for included CRs | Confluence approvals and DocuSign |
+| Section Diffs | Redline diffs for altered sections | Git RSMR-docs redline export |
+| Release Notes | Impact on teams and required actions | PM release document |
+
+1.23 Data Integrity and Security Considerations for Governance Artifacts
+
+1.23.1 Governance artifacts may reference sensitive topics including gender matching policies and financial settlement processes. Therefore, strict access control and encryption at rest and in transit are enforced across tools. Access reviews are performed quarterly.
+
+Table 1.23.A Security Controls Applied
+| Control | Application | Owner |
+| RBAC in Confluence and Git | Edit and view permissions | IT Ops and PM |
+| Encryption at rest | Confluence, Git, JIRA | IT Security |
+| MFA enforcement | All tool access | IT Security |
+| Quarterly access review | Revocation of stale access | Security Officer |
+| Audit trail export | Immutable PDF and CSV exports | BA Lead |
+
+1.24 Author Identification and Contact Points
+
+1.24.1 The following table lists the primary and secondary contacts for all authorship and approval roles.
+
+Table 1.24.A Author and Approver Contacts
+| Role | Primary Contact | Email | Availability Window | Secondary Contact |
+| Product Owner | Product Owner | product@rapido.example | 09 00 to 18 00 local time | PM |
+| BA Lead | BA Lead | ba@rapido.example | 09 00 to 18 00 local time | Senior BA |
+| PM | Project Manager | pm@rapido.example | 09 00 to 18 00 local time | Assistant PM |
+| Backend Lead | Backend Lead | backend@rapido.example | 10 00 to 19 00 local time | Senior Backend Engineer |
+| Mobile Lead | Mobile Lead | mobile@rapido.example | 10 00 to 19 00 local time | Senior Mobile Engineer |
+| UX UI Lead | Design Lead | design@rapido.example | 09 00 to 18 00 local time | Senior Designer |
+| QA Lead | QA Lead | qa@rapido.example | 10 00 to 19 00 local time | Senior QA Engineer |
+| Security Officer | Security Officer | security@rapido.example | 09 00 to 18 00 local time | Security Engineer |
+| Legal Counsel | Legal Counsel | legal@rapido.example | 09 00 to 18 00 local time | Associate Counsel |
+| Finance Lead | Finance Lead | finance@rapido.example | 09 00 to 18 00 local time | Treasury Analyst |
+| Support Manager | Support Manager | support@rapido.example | 24x7 coverage via rotations | Support Supervisor |
+
+1.25 Definition of Document Statuses
+
+1.25.1 Draft means the BRD or section is actively being authored, with limited circulation and explicit draft watermark. Review means content is ready for cross-functional feedback. Approved means all required approvals are documented. Published means the approved version is exported to immutable format and distributed. Archived means the version is superseded but retained for audit.
+
+Table 1.25.A Status Definitions and Gates
+| Status | Entry Criteria | Exit Criteria | Allowed Editors |
+| Draft | Initial content created | Ready for review announcement | BA Lead and Product Owner |
+| Review | Cross-functional feedback initiated | Approvals collected as required | All discipline leads with comment rights |
+| Approved | All required approvals recorded | Publication checklist complete | PM and BA Lead for final checks |
+| Published | Publication completed and communicated | Archival of prior versions | None, read-only |
+| Archived | Superseded by newer version | Retention clock started | None, read-only |
+
+1.26 Alignment to Release Management and Feature Flags
+
+1.26.1 Changes documented in the BRD must align to release trains. Where necessary, requirements are gated by feature flags to enable phased or regional rollouts without divergence from the published baseline. The BRD references the feature flag name and default state.
+
+Table 1.26.A BRD to Release and Feature Flag Mapping
+| Requirement ID | Release Window | Feature Flag Name | Default State | Rollout Strategy |
+| RSMR-REQ-0102 | March Minor Release R1 | FLAG_PICKUP_PIN_CODE | Off by default | Gradual enablement by region |
+| RSMR-REQ-0215 | February Patch Release R2 | FLAG_PAYOUT_CUTOFF_DISPLAY | On by default | Immediate all-market enablement |
+
+1.27 Post-Publication Monitoring and Feedback Loop
+
+1.27.1 After publication, telemetry and support metrics are monitored to validate that changes achieve intended outcomes. If metrics do not move as expected, the BA Lead opens a retrospective CR for corrective action.
+
+Table 1.27.A Post-Publication Validation
+| Change | Intended Outcome | Metric | Measurement Window | Success Threshold |
+| Clarify payout cutoff time messaging | Reduce payout-related support contacts | Weekly contact volume on payout cutoff topic | 4 weeks | Decrease greater than or equal to 20 percent |
+| Add pickup code confirmation | Reduce pickup mismatches | Reported mismatches per 1000 trips | 8 weeks | Decrease greater than or equal to 30 percent |
+
+1.28 Section-Specific Glossary
+
+1.28.1 Baseline means the officially approved version of the BRD used as the reference for development, testing, and audit. Change Request CR means a formal proposal to modify the BRD. Publication means the act of exporting, distributing, and archiving an approved BRD version with immutable evidence. RACI means Responsible Accountable Consulted Informed model for governance.
+
+1.29 Conformance and Deviation Handling
+
+1.29.1 Any deviation from the processes defined in this section must be documented as a Deviation Request with justification, scope, and time limit. Deviations require Product Owner approval and, if policy-affecting, Legal Counsel approval. Deviations are time-bound and reviewed weekly until closure or conversion into a formal change.
+
+Table 1.29.A Deviation Request Template
+| Field | Description | Example |
+| Deviation ID | Unique identifier | DR-RSMR-2025-0003 |
+| Reason | Why the deviation is needed | Emergency safety copy fix for app store compliance |
+| Scope | Affected sections or processes | Section 8 Policy wording in app description reference |
+| Start and End Dates | Validity window | 2025-02-10 to 2025-02-14 |
+| Approvers | Required approvers | Product Owner, Legal Counsel |
+| Closure Criteria | What must happen to end the deviation | Formal CR submitted and approved, publication completed |
+
+1.30 Section Conclusion and Responsibilities Reminder
+
+1.30.1 This Author and Change Control section is mandatory reading for all contributors to the rapido Project Overview BRD. It ensures that every edit, clarification, or expansion of scope follows a consistent, auditable path that preserves safety, compliance, and financial integrity while allowing the team to iterate quickly where appropriate.
+
+1.30.2 All stakeholders are responsible for adhering to SLAs, providing timely and high-quality feedback, and documenting decisions. The Product Owner and Project Manager are accountable for ensuring that no changes are developed, tested, or released without corresponding updates to this BRD, approvals as defined, and publication of the approved baseline.
+
+
+3. Glossary
+
+Overview and Purpose
+
+This glossary consolidates all essential terminology, data objects, lifecycle states, acronyms, and policy-sensitive language used across the Rapido SafeMatch Rides initiative. It is intended to create a single source of truth for product, engineering, operations, finance, legal, compliance, and support teams. Every term strives to be unambiguous, contextualized with realistic examples, and cross-referenced to related concepts. Where terms have region-specific nuances or sensitivities, those distinctions are explicitly captured. The glossary is also mapped to data classification and ownership to support privacy-by-design and strong governance.
+
+Scope and Usage Guidance
+
+The glossary covers rider and driver experiences, operational workflows, matching and dispatch mechanics, safety and incident response, payments and daily withdrawals, identity and KYC processes, analytics and reporting, and admin console operations. It should be consulted before authoring specifications, writing support macros, designing user interfaces, or drafting legal and policy documents. When a conflict arises between a local team’s informal usage and this glossary, the glossary is authoritative unless superseded by a compliance directive recorded in the policy changelog.
+
+Authority and Stewardship
+
+The glossary is maintained by the Product function, reviewed by Legal and Security for compliance and privacy language, and validated by Operations and Finance for commercial accuracy. Proposed changes are submitted via a change request in the documentation repository, with a short justification and stakeholder sign-off. Approved changes are captured in the glossary revision table and announced in the weekly delivery forum.
+
+Canonical Vocabulary Table
+
+| Term | Canonical Definition | Primary Owner | Data Classification | Example in Practice | Related Terms |
+| Rider | End customer who requests transport and completes trips through the rider app. The rider is matched with a driver of the same verified gender. | Product | Personal data with PII and trip telemetry | A woman uses the app to commute, is matched with a woman driver, and pays via card. | Customer, Passenger |
+| Driver | Supply-side user who provides transport via the driver app after successful KYC, document checks, and gender verification. Also referred to internally as Captain. | Operations | Personal data with PII and KYC | A man driver uploads license and bank details, completes KYC, and goes online to receive requests. | Captain, Partner |
+| Same‑Gender Matching | Policy and algorithmic rule that pairs riders only with drivers of the same verified gender, enforced across search, assignment, reassignments, and post-trip flows. | Product and Legal | Policy rule with audit logs | A rider’s request filters eligible drivers by verified gender first, then proximity and quality score. | Matching, Eligibility |
+| Gender Verification | Process to verify a user’s self-declared gender using identity documents, selfie liveness, and manual review when signals are ambiguous. | Compliance | Sensitive personal data | A driver updates their profile; verification requires an ID scan and selfie before changes take effect. | KYC, Identity Verification |
+| Wallet | Ledger-backed balance representing driver earnings and rider credits. For drivers, wallet funds become eligible for daily withdrawals after completed, reconciled trips. | Finance | Financial data | After three completed trips, a driver’s wallet shows net earnings less fees and is eligible for withdrawal. | Balance, Ledger |
+| Daily Withdrawal | Payment feature allowing drivers to transfer eligible wallet funds to bank accounts or local rails once per day, subject to limits, fees, and risk checks. | Finance | Financial data | At evening cutoff, a driver triggers a withdrawal to a verified UPI handle and receives a receipt. | Payout, Settlement |
+| Dispatch | Real-time selection and assignment of the best eligible driver for a rider request, honoring same‑gender policy, proximity, ETA, and fairness rules. | Engineering | Operational event stream | A rider request is broadcast to a small set of eligible drivers; the first acceptance secures the match. | Matching, Assignment |
+| Trip Lifecycle | End-to-end sequence from request to completion, including acceptance, pickup, on-trip, completion, rating, and settlement. | Product | Operational data | The platform records timestamps for request creation, driver acceptance, trip start, trip end, and payment capture. | Ride, Journey |
+| SOS | Emergency function enabling riders or drivers to alert trusted contacts and the safety team, optionally integrating with local authorities. | Safety Operations | Sensitive incident data | During a route deviation, a rider triggers SOS, sharing live location and initiating safety workflows. | Emergency, Incident |
+| Masked Communication | Anonymized calling or chat between rider and driver via proxy numbers or in-app messages to protect phone numbers and identities. | Security and Engineering | Personal data with masking | The rider calls a masked number to coordinate pickup; it expires when the trip ends. | Proxy Telephony, Anonymization |
+| KYC | Know Your Customer identity verification required for drivers and sometimes riders based on jurisdiction, enabling payouts and platform safety compliance. | Compliance and Finance | Sensitive personal data | A driver’s payout is capped until KYC is fully approved and bank details are verified. | AML, Identity Verification |
+| Settlement | Movement of funds from platform custody to driver banks or wallets and reconciliation across the ledger, gateway, and statements. | Finance | Financial data | The nightly job confirms gateway disbursements and updates payout statuses to settled. | Payout, Reconciliation |
+| RBAC | Role-based access control determining which features, data, and admin functions a user can access. | Security | Access control policy | Support agents can view trip history but cannot change pricing configurations. | Authorization, Least Privilege |
+| PII | Personally identifiable information that requires special handling, encryption, masking, retention limits, and access controls. | Security | Restricted personal data | Phone numbers and identity documents are encrypted and redacted in operational screens. | Personal Data, Data Minimization |
+| ETA | Estimated time of arrival for drivers to pickup and for riders to destination, influenced by traffic, routing, and driver proximity. | Engineering | Operational data | The card shows arrival in eight minutes after factoring traffic and current route options. | ETT, Prediction |
+| Chargeback | Reversal of a card transaction initiated by the cardholder’s bank, requiring dispute evidence and potential adjustment to the driver’s balance. | Finance | Financial dispute data | A rider disputes a fare; evidence includes trip route, timestamps, and communications log. | Dispute, Retrieval |
+| Fraud Signal | Heuristic or model-derived indicator suggesting abnormal or risky behavior, leading to stepped-up verification or holds. | Security and Data | Risk data | Device fingerprint mismatch and velocity checks raise a fraud signal during sign-up. | Risk Score, Anomaly |
+| Geofencing | Geospatial boundaries that influence operating hours, pricing, matching rules, or restricted areas. | Product and Engineering | Configuration data | Airports require special pickup zones; the system enforces restriction and fee rules. | Service Zone, Policy Area |
+
+Role and Permission Glossary
+
+| Role | Description | Typical Permissions | Data Access Level | Notes |
+| Rider | End customer requesting rides | Create ride requests, manage payment methods, rate trips, view receipts, report incidents | Own PII and trip data | No access to pricing config or payouts data |
+| Driver | Supply-side service provider | Go online, accept trips, navigate, manage withdrawals, update documents, view earnings | Own PII, KYC, wallet | No access to rider PII beyond masked contact |
+| Support Agent | Customer support representative | View trip details, assist with disputes, initiate refunds under playbooks, escalate incidents | Limited PII with masking, incident logs | Actions are fully audited |
+| Finance Analyst | Finance and payouts specialist | Reconciliation, payout exceptions handling, chargeback cases, ledger corrections under dual control | Financial and ledger data | Cannot view full PII unless required by policy |
+| Operations Manager | Regional supply and quality owner | Monitor marketplace health, incentive configs, account status changes, driver compliance | Aggregate data, driver docs under policy | Subject to approval workflows for critical actions |
+| Admin Superuser | Limited set of trusted administrators | Global configuration changes, policy toggles, emergency controls, audit access | Broad access under break-glass rules | Break-glass use is logged and reviewed |
+| Security Officer | Security and privacy lead | Access logs, risk dashboards, incident response, data access reviews | High sensitivity data under procedure | Approves elevated data disclosure events |
+| Legal Counsel | Compliance and legal reviewer | Policy text updates, review of sensitive regional configurations | Policy and compliance records | Cannot access raw PII without case linkage |
+
+Data Object Dictionary
+
+| Object | Key Fields | Description | PII Presence | Retention Window | Source of Truth |
+| User Profile | User ID, name, phone, email, gender, locale | Core identity for riders and drivers with gender attribute for matching | Yes | Configurable by region; typical multi-year with deletion on request | Identity service |
+| Driver KYC | Document type, number, expiry, selfie, verification status | Records for regulatory compliance enabling payouts | Yes, sensitive | Policy-driven with secure archival and redaction | KYC service |
+| Vehicle | Make, model, color, plate, documents | Driver’s vehicle information and eligibility | Limited PII | Active plus regulatory retention for enforcement | Driver service |
+| Trip | Trip ID, pickup, drop, timestamps, fare, distance, route polyline | End-to-end record for ride lifecycle | Minimal PII via IDs | Multi-year for financial and safety needs | Trip service |
+| Payment | Method, token reference, authorization, capture, refund | Monetary flows for fares and tips | Tokenized PAN or payment alias | Per PCI and regional rules | Payments service |
+| Wallet Entry | Entry ID, amount, type, reference, status | Ledger entries for earnings, adjustments, incentives | No direct PII | Permanent ledger with archival | Ledger service |
+| Payout | Destination, amount, fee, settlement timestamp, reference | Daily withdrawal records | Financial identifiers | Per finance policy and regulation | Payouts service |
+| Incident | Category, severity, evidence, resolution | Safety and service-quality events | Sensitive, case-limited | Policy-defined with redaction | Safety service |
+| Audit Log | Actor, action, timestamp, data scope | Traceability for all sensitive admin operations | No PII content beyond references | Long-term immutable | Audit service |
+
+Lifecycle Status Glossary
+
+| Entity | Status | Meaning | Transitions | Notes |
+| Trip | Requested | Rider created a request awaiting match | To Assigned, Canceled | Timeout path escalates to no-match notice |
+| Trip | Assigned | Driver selected and notified | To Arriving, Canceled | Reassignment allowed within policy |
+| Trip | Arriving | Driver en route to pickup | To At Pickup, Canceled | ETA recalculated on traffic updates |
+| Trip | At Pickup | Driver reached pickup vicinity | To Started, Canceled | Optional pickup code verification |
+| Trip | Started | On-trip state after secure start | To Completed, Canceled | Deviations trigger soft checks |
+| Trip | Completed | Fare calculated and trip closed | To Rated | Receipt and rating prompt |
+| Payout | Pending | Driver initiated a withdrawal | To Processing, Failed | Risk checks may apply on initiation |
+| Payout | Processing | Transfer submitted to rails | To Settled, Failed | Retries on provider timeouts |
+| Payout | Settled | Funds confirmed delivered | Terminal | Statement updated with reference |
+| Payout | Failed | Transfer unsuccessful | To Pending on retry | Support notified for follow-up |
+
+Acronyms and Short Forms
+
+| Acronym | Expansion | Context | Example |
+| KYC | Know Your Customer | Identity verification | Drivers must pass KYC to unlock full withdrawals |
+| AML | Anti-Money Laundering | Financial compliance | Screening during KYC and payouts |
+| RBAC | Role-Based Access Control | Security and admin | Limits console access by role |
+| PII | Personally Identifiable Information | Privacy | Phone numbers stored encrypted and masked |
+| ETA | Estimated Time of Arrival | Dispatch and navigation | Prediction for pickup and drop |
+| OTP | One-Time Password | Authentication and safety | Optional pickup code to start trip |
+| SLA | Service Level Agreement | Support and operations | Incident response targets |
+| DR | Disaster Recovery | Reliability and compliance | Regional backup for failover |
+| NPS | Net Promoter Score | Satisfaction metric | Survey post-trip to measure loyalty |
+
+Synonyms, Anti‑patterns, and Sensitivity Notes
+
+The rider may be colloquially referred to as passenger or customer; all internal documentation should prefer rider. The driver may be called captain or partner in certain geographies; internal usage should standardize on driver and map regional terms in the UI only after localization review. The phrase gender preference must be handled with care and should be framed as gender matching selected for comfort and safety and verified by policy. Avoid terms that imply exclusion beyond the scope of user-selected safety features and regional compliance. In public-facing content, emphasize user choice, comfort, and compliance. In countries where same‑gender matching has regulatory constraints, ensure a compliant configuration with clear disclosures and opt-ins where required.
+
+Data Classification and Handling Matrix
+
+| Data Type | Examples | Classification | Storage and Access Controls | Deletion and Retention |
+| Profile PII | Name, phone, email | Restricted | Encrypted at rest and in transit, RBAC enforcement, masked display | User-initiated deletion requests honored per regulation |
+| Sensitive Identity | ID scans, selfies, gender verification artifacts | Highly restricted | Vaulted with tight access, short-lived processing windows, tamper-evident logs | Retention per regulation with secure purge and redaction |
+| Financial | Wallet entries, payout destination, settlement refs | Restricted | Double-entry ledger, segregation of duties, dual approval for corrections | Retention per finance policy and audit requirements |
+| Operational | Trip telemetry, routes, ETAs | Internal | Tokenized identifiers, limited retention with aggregation | Aggregation for analytics after operational window |
+| Communication | Masked calls, in-app chats | Internal with privacy | Auto-expiry, content moderation for policy breaches | Time-bound retention with anonymization for training data |
+
+Example Scenarios to Clarify Terms
+
+A rider initiates a request during peak hours. The dispatch system prioritizes same‑gender eligibility, then selects among nearby drivers based on ETA and quality score. The rider’s ETA increases due to traffic; the app communicates a revised arrival forecast. Upon trip completion, the payment is captured; the driver’s wallet increases by the net fare less fees. The driver initiates a daily withdrawal. The payout moves from pending to processing and settles the same evening. An audit log records each administrative action taken by support during a separate fare inquiry, preserving traceability.
+
+A driver attempts to change their gender setting. The system triggers gender verification, requiring document resubmission and a selfie liveness check. Until verification completes, trips are paused. Once approved, same‑gender matching resumes under the updated attribute, and the event is recorded in the verification log with a cooldown window to prevent misuse.
+
+Terminology Governance and Change Control
+
+Glossary changes follow the documentation change-control workflow with cross-functional review. The revision table below captures the last few updates and responsible approvers.
+
+| Change Summary | Rationale | Requested By | Approved By | Effective Date |
+| Added Masked Communication examples | Support clarity and training consistency | Support Manager | Security Officer | Current quarter |
+| Defined Sensitive Identity handling | Align with updated privacy controls | Security Officer | Legal Counsel | Current quarter |
+| Clarified Same‑Gender Matching policy caveats | Regional compliance updates | Legal Counsel | Product Owner | Current quarter |
+
+
+4. Business Goals
+
+Strategic Intent and Business Purpose
+
+Rapido SafeMatch Rides exists to provide a safer, more comfortable, and trusted urban mobility experience by enforcing same‑gender matching while elevating driver financial stability through daily withdrawals. The business purpose is to serve communities prioritizing comfort and safety, to reduce incident risk via policy and technology, and to improve driver liquidity and retention with transparent, reliable earnings and payout controls. The platform must balance user choice, local regulations, operational excellence, and sustainable economics. The long-term intent is to become the preferred mobility option for communities that prioritize safety and comfort, while operating with transparent practices and measurable outcomes that withstand regulatory and societal scrutiny.
+
+Value Proposition
+
+For riders, the promise is comfort and peace of mind through transparent, same‑gender rides, real-time safety features, and predictable pricing. For drivers, the promise is dependable earnings visibility and faster access to funds through daily withdrawals, fair incentive structures, and clear policies that reward quality and compliance. For regulators and partners, the promise is a compliant, auditable, and community-aligned service with comprehensive safety controls and evidence-based reporting.
+
+Core Feature Set
+
+Table 4.A Core Features and Outcomes
+| Feature | Description | Primary User | Outcome |
+| Strict same‑gender matching | End-to-end enforcement in search, assignment, reassignment, and fallback logic with audit | Rider and Driver | Higher perceived safety and trust with verifiable adherence |
+| Secure pickup verification PIN | Optional or mandatory PIN gates trip start in higher-risk zones or events | Rider and Driver | Reduced pickup mismatches and fraud |
+| Real-time safety suite | SOS, proactive check-ins, deviation alerts, trusted contacts, masked communication | Rider and Driver | Fewer incidents, faster response, better telemetry |
+| Transparent pricing and receipts | Fare estimates with components and caps, post-trip detailed receipt and dispute links | Rider | Fewer pricing complaints, improved satisfaction |
+| Driver wallet and daily withdrawals | Immutable ledger, eligible balance computation, bank rail routing, settlement receipts | Driver | Faster liquidity, reduced churn, higher driver trust |
+| KYC and gender verification | Automated plus manual review flows with cooldown and audit | Driver and Rider where applicable | Stronger policy integrity and fewer abuse vectors |
+| Admin and operations console | Policy toggles, regional configs, case management, payouts oversight, audit logs | Internal teams | Operational leverage, compliance, and faster resolution |
+| Observability, SLOs, and runbooks | Metrics, logs, traces, alerting, and incident playbooks mapped to business SLOs | Engineering and SRE | Higher uptime, faster recovery, predictable releases |
+| Accessibility and localization | WCAG AA adherence in critical flows and full localization with regional compliance modes | Rider and Driver | Inclusive experience and regulatory alignment |
+
+Guiding Principles
+
+Safety and dignity for every user over pure speed of growth. Consent and clarity in all communications, especially for sensitive attributes like gender. Financial transparency for drivers and straightforward pricing for riders. Regional compliance as a product capability rather than an afterthought. Reliability and resilience as first-class features, measured by service-level objectives, not only by feature velocity.
+
+Target Outcomes
+
+Elevated rider trust and repeat usage driven by consistent safety and satisfaction scores. Improved driver retention and earnings stability driven by fast access to funds and fair incentives. Healthy marketplace balance with acceptable wait times, strong fulfillment, and low cancellation rates. Demonstrably compliant operations that meet or exceed regulatory expectations. Sustainable unit economics with a path to profitability at scale.
+
+Key Performance Indicators
+
+| KPI | Definition | Baseline Assumption | Target and Horizon | Owner | Notes |
+| Trip Completion Rate | Share of requested rides that complete successfully | Mid sixties percent at launch in new cities | Seventy five percent within two quarters, eighty percent within four quarters | Product and Operations | Driven by matching quality, wait times, and cancellation policies |
+| Average Pickup ETA | Time from assignment to driver arrival at pickup | Ten to twelve minutes in early stages | Under eight minutes in mature zones | Operations | Depends on supply density and routing accuracy |
+| Rider Safety Satisfaction | Composite of safety-related CSAT and NPS items | Not established at launch | Eighty five percent positive within three quarters | Support and Safety | Measured via post-trip surveys and incident feedback |
+| Driver Earnings Availability Lag | Time between trip completion and funds eligible for withdrawal | Under one hour by design | Under fifteen minutes for most trips | Finance and Engineering | Requires timely ledger updates and gateway reliability |
+| Daily Withdrawal Success Rate | Share of initiated payouts that settle within the promised window | Ninety five percent at early rollout | Ninety nine percent sustained | Finance | Requires gateway redundancy and reconciliation rigor |
+| Incident Response Time | Time to acknowledge and triage safety incidents | Under half an hour at early maturity | Fifteen minutes for critical events | Safety and Support | Tracked with on-call and escalation runbooks |
+| Gross Margin per Trip | Revenue less variable costs per trip | Negative to low positive at launch | Positive and expanding by city maturity | Finance | Driven by pricing discipline and cost control |
+| Driver Monthly Retention | Share of active drivers who remain active month over month | Fifty to sixty percent baseline | Seventy percent plus with incentives and financial wellness | Operations and Finance | Sensitive to demand stability and payout reliability |
+| Regulatory Compliance Score | Audit readiness and policy adherence rating | Initial gap assessment per region | Green across all controls within two quarters of launch | Legal and Security | Internal scorecard and external audit outcomes |
+
+Objectives and Key Results
+
+| Objective | Key Result | Measurement Cadence | Baseline | Quarterly Target | Accountable Team |
+| Build and prove safety leadership | Achieve a safety satisfaction score of eighty five percent or higher | Weekly with monthly rollup | Not applicable | Eighty five percent | Safety and Support |
+| Deliver driver financial trust | Maintain daily withdrawal success above ninety nine percent with fewer than half a percent exceptions after same-day retries | Daily with weekly trend | Ninety five percent | Ninety nine percent | Finance and Engineering |
+| Optimize rider experience | Reduce pickup ETA to under eight minutes in mature zones | Weekly with zone breakdown | Ten to twelve minutes | Under eight minutes | Operations and Product |
+| Secure sustainable economics | Improve gross margin per trip to positive five percent in mature zones | Monthly financial close | Near zero or negative | Positive five percent | Finance and Pricing |
+| Strengthen compliance posture | Close critical and high audit gaps to zero in regulated cities | Monthly compliance tracker | Gap list from initial audit | Zero open critical or high | Legal and Security |
+
+Customer Experience Goals
+
+Access to clear and respectful language about gender matching and safety features. Consistent communication of ETAs and fare estimates with transparent updates when conditions change. Proactive trip safety checks for unusual stops or deviations and easy access to SOS. Simple, predictable post-trip receipts and explanations for any charges. An empathetic and effective support experience with quick triage and clear status updates.
+
+Driver Experience Goals
+
+Fast, reliable access to earnings summaries and net balances eligible for withdrawal. Clearly communicated payout cutoffs, fees if any, and settlement expectations. Guidance to maintain eligibility through document validity, quality scores, and low cancellation rates. Transparent incentives that are easy to understand and achievable. Fair handling of disputes and chargebacks with data-backed evidence and timely communication.
+
+Operational Excellence Goals
+
+High service availability for matching, trip updates, and payouts with performance and resilience guardrails. Effective marketplace balance across zones, especially during peak periods and special events. Playbooks for incidents, including payment gateway outages, mapping provider issues, and regional disruptions. Continuous driver onboarding capacity with KYC throughput and quality review without bottlenecks. Accurate and timely reconciliation that minimizes manual exceptions.
+
+Technology and Reliability Goals
+
+React Native for cross-platform rider and driver apps to deliver consistent UX and rapid iteration. MERN on the backend with Node.js and Express services, MongoDB Atlas for persistence, and React for the web admin console to enable speed, flexibility, and developer productivity. Highly available, horizontally scalable Node services supporting dispatch, ledger updates, payouts, and communications. Robust observability with metrics, traces, and logs tied to alerting strategies that minimize false positives and ensure quick recovery. Security posture with regular vulnerability scans, dependency updates, and least-privilege access. Disaster recovery readiness with tested runbooks and recovery-point and recovery-time objectives aligned to business impact.
+
+Safety and Compliance Goals
+
+End-to-end enforcement of same‑gender matching policy with audit trails and configurable regional modes where required. Timely KYC and AML checks with clear communication and privacy protections. Human-in-the-loop mechanisms for sensitive decisions such as gender updates or account restrictions. Training and certification for drivers on safety norms, communication guidelines, and platform policies. Regular policy reviews and changelog publication to maintain transparency and trust.
+
+Market and Segment Goals
+
+Focus on urban zones and communities that value comfort and safety, including late-evening commuters and university districts. Establish partnerships with institutions where safety transportation programs are a priority, such as campuses, corporate offices, and event organizers. Offer transparent program terms, dedicated pickup zones, and reporting to partners. Build awareness and trust through local community engagement and safety education.
+
+Economic Model and Financial Targets
+
+Sustainable unit economics via transparent fares with clear components for base, distance, and time, alongside responsible dynamic adjustments within regulatory caps. Platform fee balanced to fund safety, support, and technology investments. Incentives targeted to fill supply gaps and reward quality rather than blanket subsidies. Payout operations optimized to minimize transaction costs while preserving fast access for drivers.
+
+Financial Framework Table
+
+| Financial Dimension | Definition | Target Approach | Notes |
+| Pricing Discipline | Balance of demand growth with healthy margins | Zone-based optimization with regulatory compliance | Guardrails to prevent sudden swings |
+| Incentives Efficiency | Ratio of incentive spend to incremental completed trips | Improve efficiency quarter over quarter | Focus on peak hours and low-supply zones |
+| Payout Cost | Cost per withdrawal including gateway fees | Optimize via batching where possible without harming speed | Negotiate tiered rates with providers |
+| Dispute Leakage | Net loss due to chargebacks and fraud adjustments | Keep under one percent of Gross Booking Value | Strengthen evidence and risk signals |
+| Fixed Cost Absorption | Overheads per trip at scale | Decline as trips grow in each city | Staff and tooling leverage in maturing markets |
+
+Goal to Feature Mapping
+
+| Business Goal | Feature or Capability | KPI Link | Owner |
+| Safer rider experience | Same‑gender matching, SOS suite, masked communication, proactive route checks | Safety satisfaction, incident response time | Product, Safety, Engineering |
+| Faster driver access to funds | Real-time ledger, daily withdrawals, payout redundancy | Withdrawal success rate, availability lag | Finance, Engineering |
+| Reliable marketplace | Dispatch engine with fairness, heatmaps, scheduling | Trip completion rate, ETA | Product, Operations |
+| Compliance at scale | KYC, AML screening, audit trails, configurable regional policy | Compliance score, audit outcomes | Legal, Security, Product |
+| Sustainable economics | Pricing rules, incentives targeting, revenue and cost reporting | Gross margin per trip | Finance, Pricing, Data |
+
+Regulatory and Ethical Guardrails
+
+The same‑gender matching promise must be framed as a user-selected safety feature with clear consent, not as an exclusionary policy. Where local laws constrain such matching, the product provides a compliant alternative with opt-in preferences and inclusive language. Data usage for gender and identity must follow purpose limitation, minimization, and secure handling. Sensitive cases like gender updates require respectful flows, evidence-based verification, and manual review to reduce harm and prevent misuse.
+
+Measurement and Review Cadence
+
+KPIs are monitored daily with dashboards, with weekly city-level reviews and a monthly executive summary. Safety and compliance metrics are reviewed on a defined cadence that includes on-call retrospectives, incident postmortems, and quarterly policy checks. Finance closes include reconciliation checks and payout exception analysis. Product and Operations run experiment reviews for changes that can impact matching, pricing, or payout timelines.
+
+Core Deliverables
+
+Table 4.B Platform Deliverables
+| Deliverable | Description | Tech Stack | Release Artifact |
+| Rider mobile app | Cross-platform customer app for iOS and Android | React Native, TypeScript | iOS IPA via App Store Connect, Android AAB via Play Console |
+| Driver mobile app Captain | Cross-platform driver app for iOS and Android | React Native, TypeScript | iOS IPA via App Store Connect, Android AAB via Play Console |
+| Admin and Operations Console | Web portal for policy, case management, payouts, and reporting | React, TypeScript | Docker image and hosted web deployment |
+| API Gateway | Auth, routing, rate limits, request validation | Node.js, Express, JWT, OpenAPI | Docker image and Kubernetes service |
+| Matching and Trip Services | Dispatch, trip lifecycle, scoring | Node.js, Express, Redis, Kafka optional | Dockerized Node services |
+| Payments and Payouts Service | Fare capture, ledger, settlements, webhooks | Node.js, Express, MongoDB, provider SDKs | Dockerized Node service |
+| Ledger Service | Double-entry accounting and statements | Node.js, MongoDB Mongoose | Dockerized Node service |
+| Notifications Service | Push, SMS, email, in-app inbox | Node.js, vendor SDKs | Dockerized Node service |
+| Identity and KYC Integrations | Identity verification, liveness, AML | Node.js, external provider SDKs | Dockerized service and secure webhooks |
+| Data and Analytics | Event ingestion, dashboards, experimentation | Kafka optional, Snowflake or BigQuery optional, dbt | ETL pipelines and dashboards |
+| CI CD Pipelines | Build, test, scan, deploy | GitHub Actions, Fastlane, Docker, Helm | Pipelines per repo with approvals |
+| IaC and Environments | Provisioning and config management | Terraform, Kubernetes, Helm, MongoDB Atlas | Versioned IaC and environment configs |
+| Documentation Set | BRD, PRD, architecture, runbooks, playbooks | Confluence, diagrams | Versioned documents with immutable exports |
+
+In summary, the business goals of Rapido SafeMatch Rides are oriented around building a safer, more trusted, and economically sound mobility service. The goals translate into measurable KPIs, concrete features and deliverables, disciplined operating practices, and a compliance-first posture that enables durable, community-aligned growth.
+
+
+5. Workflow / How It Works
+
+Overview
+
+This section describes the complete end to end operating model for Rapido SafeMatch Rides, from the first moment a rider or driver sees the app to the final settlement of funds and the continuous feedback loop that improves service quality and safety. The workflow is intentionally designed to privilege safety, clarity, and fairness while maintaining high performance and scalability. The system enforces same gender matching at every step where a ride can be created, reassigned, or resumed, and it preserves a transparent, auditable trail of actions and decisions. In parallel, the payout experience is built around daily withdrawals to support driver liquidity without sacrificing financial controls.
+
+Guiding Principles
+
+The workflow is guided by the principles of safety by design, privacy by default, least surprise for both riders and drivers, and operational resilience. The system minimizes cognitive load by showing only the information that is needed at each step, it provides clear confirmation moments to reduce mismatches, and it escalates gracefully when risk signals appear. All events are observable, measurable, and connected to service level objectives and business outcomes, such as conversion, cancellation, earnings stability, and support cost.
+
+Lifecycle Phases
+
+The service lifecycle comprises eleven phases that together cover onboarding, discovery, matching, trip execution, financial settlement, and continuous improvement through data and support interventions. Each phase has well defined entry and exit criteria, systems involved, and observable artifacts such as events and logs.
+
+Lifecycle Summary Table
+
+| Phase                           | Description                                                                                                     | Trigger                               | Primary Actor | Systems Orchestrated                                     | Entry Criteria                                                                 | Exit Criteria                                                                     | Key KPIs                                    |
+|---------------------------------|-----------------------------------------------------------------------------------------------------------------|---------------------------------------|--------------|----------------------------------------------------------|----------------------------------------------------------------------------------|------------------------------------------------------------------------------------|---------------------------------------------|
+| Rider onboarding                | Creation of a rider account, consent capture, gender selection and verification, payment method setup           | App install or login                  | Rider        | Identity, Consent, Profile, Risk and Fraud               | New device or returning user without full profile                                | Profile completeness above configured threshold                                   | Onboarding completion rate, time to complete |
+| Driver onboarding               | Creation of a driver account, identity and vehicle KYC, gender verification, payout setup                      | App install or login                  | Driver       | KYC, Document Store, Risk and Fraud, Payouts             | New driver or re verification requirement                                        | KYC status approved, payout destination verified                                   | KYC pass rate, time to first online          |
+| Ride discovery                  | Origin and destination capture, fare and ETA estimation, policy checks and trip readiness                       | Rider opens home screen               | Rider        | Maps, Pricing, Policy, Availability Cache                 | Location permissions granted, service zone available                              | Ready to request state reached                                                     | Search to request conversion                 |
+| Request and matching            | Strict same gender filtering, proximity and quality scoring, assignment and acceptance workflow                 | Rider taps request                    | Platform     | Dispatch, Eligibility, Notifications, Risk               | Same gender filter yields eligible drivers                                       | Driver accepts or safe timeout with retry strategy                                 | Time to assign, assignment success rate      |
+| Pre pickup coordination         | Live approach, pickup instructions exchange, safety checks, optional pickup code                                | Assignment confirmed                  | Rider Driver | Location, Chat and Voice Masking, Safety                 | Driver en route, network stability criteria                                      | Driver arrival detected or marked                                                 | Arrival accuracy, wait time                  |
+| Trip start                      | Verification of correct rider, optional code validation, navigation initialization                              | Driver arrival                        | Driver       | Navigation, Telemetry, Safety                           | Geofence at pickup, rider present or remote confirmation via code                 | Trip state transitioned to in progress                                            | Start adherence rate                         |
+| In trip navigation              | Turn by turn guidance, live ETA updates, deviation detection, safety monitoring                                 | Trip started                          | Driver       | Navigation, Telemetry, Safety, Risk                      | Active trip state                                                                 | Arrival geofence reached                                                           | On time arrival rate, deviation incidents     |
+| Trip end and payment            | Fare computation, breakdown presentation, collection via wallet card or local rails, tip capture                | Arrival detected or driver stops      | Platform     | Pricing, Payments, Wallet, Receipts                      | Trip state in progress                                                            | Payment captured or marked cash collection, receipt generated                       | Payment success rate, disputes per thousand  |
+| Driver earnings and ledger      | Recording of gross earnings, fees, incentives, adjustments, and eligible daily balance                          | Payment recorded                      | Platform     | Ledger, Incentives, Risk                                 | Trip closed                                                                       | Ledger updated with immutable entries                                              | Ledger accuracy, reconciliation exceptions   |
+| Daily withdrawals and settlement| Driver initiated or scheduled payout to verified destination, settlement timing and exception handling          | Driver taps withdraw or auto schedule | Driver       | Payouts, Banking, Treasury, Notifications                | Eligible balance above minimum thresholds                                         | Funds transfer initiated and status updated to settled or failed with retry policy | Payout success rate, time to settle          |
+| Ratings, support, and learning  | Structured ratings, safety and service incident workflows, analytics and continuous improvement programs        | Trip closed                           | Rider Driver | Support, Case Management, Analytics                      | Receipt delivered                                                                  | Feedback captured, cases resolved, learnings fed to product and policy              | CSAT, incident resolution time               |
+
+Technology Platform Overview
+
+Table 5.A Platform Stack Summary
+| Tier | Technology | Notes |
+| Mobile apps | React Native, TypeScript, React Navigation, Redux Toolkit where necessary | Single codebase for Rider and Driver Captain, platform-specific native modules for maps and payments |
+| Web admin console | React, TypeScript, Material UI or equivalent design system | RBAC integrated, audit views, case playbooks, payouts oversight |
+| API gateway | Node.js, Express, JWT, OpenAPI validation, rate limiting | Zero-trust posture, idempotency keys for sensitive endpoints |
+| Services | Node.js microservices with Express and Mongoose ORM | Matching, Trips, Pricing, Ledger, Payments Payouts, Notifications, Identity |
+| Data stores | MongoDB Atlas, Redis cache | Regional clusters for data residency, TTL indexes for telemetry |
+| Messaging | Kafka or SNS SQS optional by region | Event-driven workflow and decoupled processing |
+| Observability | OpenTelemetry, Prometheus, Grafana, OpenSearch logs | Trace correlation across mobile, gateway, and services |
+| CI CD | GitHub Actions, Fastlane for RN, Docker, Helm, Kubernetes | Signed builds, automated tests, staged deployments |
+| Security | Vault or Secrets Manager, KMS, SAST SCA in CI | Secret rotation, dependency scanning, container scanning |
+
+Rider Onboarding
+
+The rider onboarding flow aims to verify identity and capture informed consent for the same gender matching policy while minimizing friction. A progressive disclosure pattern is used, allowing basic access after mobile verification and full safety features after optional identity confirmation. Gender is captured with purpose limitation language and a link to privacy policy details. If a rider later requests a gender change, the system routes the request through a lightweight re verification flow with cooldown, audit logging, and a limited grace policy to prevent misuse during active trips.
+
+Rider Onboarding Data Inputs
+
+| Data Field | Source | Purpose | Sensitivity Class | Retention Policy | Validation Rules |
+| Mobile number | User input | Primary login and notifications | High | As long as account active, then deletion schedule | OTP verification, E164 format |
+| Email | User input | Receipts, backups | Medium | Configurable retention after deletion | Email format validation |
+| Gender | User selection | Matching policy enforcement | High | Purpose limited, configurable retention | Selection plus consent, controlled update flow |
+| Preferred language | User selection | Localization and accessibility | Low | As long as account active | From supported set |
+| Payment method token | Payment gateway | Cashless payments | High | Gateway tokenization and PCI scope isolation | Tokenization confirmation |
+| Emergency contact | User input | Safety notifications | Medium | As long as user opts in | Valid phone format, opt in confirmation |
+
+Driver Onboarding
+
+The driver onboarding flow enforces strong identity checks and vehicle compliance prior to going online. Gender verification is required for drivers to participate in same gender matching. Payout destination collection and verification completes the readiness state for daily withdrawals. Drivers are presented with a compliance checklist with document expiry reminders and graceful grace periods to avoid unnecessary downtime while maintaining safety.
+
+Driver Onboarding KYC Checklist
+
+| Document or Check | Collection Method | Validation Method | Expiry Handling | Failure Handling | Owner System |
+| Government ID | Document capture | Automated OCR and MRZ plus manual review when uncertain | Expiry tracked, reminders sent | Re upload request, temporary hold | KYC and Document Store |
+| Driver license | Document capture | Issuer database validation where available | Expiry tracked, reminders sent | Grace period then hold | KYC and Compliance |
+| Vehicle registration | Document capture | Cross check with vehicle databases | Expiry tracked, reminders sent | Prevent go online until updated | KYC and Compliance |
+| Vehicle insurance | Document capture | Policy verification via insurer API where available | Expiry tracked, reminders sent | Risk hold until proof received | Compliance |
+| Gender verification | Selfie and evidence | Liveness plus manual review if needed | Re verification policy at configured intervals | Protected review workflow | KYC and Manual Review |
+| Bank account or UPI | Account entry and micro | Micro deposit or penny drop verification | N A | Retry with clear guidance | Payouts and Treasury |
+| Background check | Third party provider | Jurisdiction based ruleset | Periodic refresh schedule | Restricted access and appeal path | Compliance and Legal |
+
+Ride Discovery
+
+The discovery flow allows a rider to select pickup and drop locations with assisted search, pinned map interaction, and clear fare and ETA estimates. The system enforces service zone rules and considers operational constraints such as restricted pickup points near airports or stadiums. Accessibility settings are respected, for example larger fonts, high contrast, or reduced animation. The system also nudges riders to choose safer pickup points where necessary, backed by heatmap knowledge of driver density and road access.
+
+Discovery and Estimation Table
+
+| Task | Data Needed | Validation | Output to User | System Dependencies |
+| Pickup selection | GPS, saved places, manual search | Location permissions, geofence membership | Map pin with address, instruction field | Maps, Geocoder, Policy |
+| Drop selection | Search or map tap | Serviceable destination check | Route preview, estimated distance and time | Maps, Distance Matrix |
+| Fare estimation | Pricing rules, route, time of day | Regulatory caps and minimums | Estimated fare range with tax and fee components | Pricing, Tax Rules |
+| ETA estimation | Distance, traffic, available eligible supply | Fleet load and dynamic conditions | Estimated driver arrival window | Availability Cache, Routing |
+| Policy checks | Gender, compliance flags | Policy toggles per region | Clear message if configuration changes apply | Policy, Config Store |
+
+Request and Matching
+
+When the rider confirms the request, the platform immediately applies the same gender eligibility filter. The matching engine retrieves all eligible drivers within an initial radius, scores them based on proximity, acceptance performance, quality signals, and device or network reliability, and then offers the trip to the highest scoring candidate. Retries and radius expansion are controlled to maintain user experience and fairness. If no eligible driver is found, the system communicates promptly with alternatives, such as scheduling or recommended pickup adjustments.
+
+Dispatch Algorithm Summary Table
+
+| Step | Description | Inputs | Outputs | Observability Artifacts |
+| Eligibility filter | Apply same gender and compliance checks | Rider gender, driver gender, risk flags, online status | Eligible driver set | Eligibility decision log |
+| Scoring | Compute score per eligible driver | ETA to pickup, quality score, cancellation history | Sorted list by score | Scoring metrics and chosen candidate log |
+| Offer | Send trip request to top candidate | Driver device token, request details | Offer notification, time to respond timer | Offer issuance event, timeout metrics |
+| Acceptance handling | Capture acceptance or timeout, fallback to next candidate | Acceptance event, timeout configuration | Confirmation or retry | Acceptance rate, time to assign |
+| Radius adjustment | Expand search radius or suggest safer pickup | Demand and supply density, rider tolerance window | Expanded search or rider suggestion | Expansion count and user action log |
+| Fail fast | Provide feedback if supply is not available | Max retries exhausted | Clear message with options | No supply event with reason code |
+
+Pre Pickup Coordination
+
+Once assigned, both parties receive contextual information to ensure a smooth pickup. Drivers get precise navigation and any pickup notes; riders get live approach tracking and vehicle details. The in app chat and masked calling allow coordination without sharing personal numbers. A quiet mode preference can be applied if available. The platform detects long waits and suggests actions, such as moving to a pickup zone or contacting the other party. In crowded areas, a unique pickup code or color signal can reduce mismatches.
+
+Pickup Coordination Matrix
+
+| Scenario | System Behavior | Rider Prompt | Driver Prompt | SLA or Threshold |
+| Driver deviates from optimal route | Recalculate approach, update ETA, notify only if delay is material | Revised ETA and simple explanation | Route correction suggested | Notify when delay exceeds threshold |
+| Rider moves significantly | Auto update pickup if within safe bounds, request confirmation | Confirm new location suggestion | Updated route and pickup point | Distance delta threshold |
+| Congested pickup zone | Suggest designated pickup bay with directions | Walk guidance to bay | Drive guidance to bay | Apply only in mapped zones |
+| Prolonged waiting | Escalate with gentle nudges to communicate | Prompt to message or call | Prompt to message or call | Time based cadence |
+| Potential mismatch | Require pickup code presentation or vehicle verification | Show code and vehicle details | Prompt to ask for code or show rider name | Enforced when risk level elevated |
+
+Trip Start
+
+The trip starts either with code validation where enabled, or with reliable arrival detection and explicit driver action. The system ensures that the rider and driver at pickup are the matched pair, that the pickup location is close enough to the declared point, and that the vehicle identity matches the profile. Any anomalies result in soft blocks or requests for re verification. Once started, the system publishes a trip started event with immutable attributes recorded for later auditing.
+
+In Trip Navigation and Safety
+
+Navigation services provide updated turn by turn guidance with local traffic conditions. The platform monitors routing integrity, detecting unusual stops or detours. When a deviation is detected, the system balances sensitivity with real world conditions such as road closures. Safety tools remain one tap away, including SOS, silent alerts to the operations team, and trip sharing to trusted contacts. The platform avoids alert fatigue by consolidating notifications when multiple signals occur simultaneously.
+
+Safety Monitoring Events
+
+| Event Name | Trigger Condition | Action Taken | Escalation Path |
+| Route deviation detected | Course off optimal path by distance and time thresholds | Gentle in app check and route recalculation | Case creation if multiple deviations |
+| Prolonged stop detected | Stationary beyond threshold outside expected traffic | Soft check and optional push asking if assistance is needed | Safety team ping if repeated |
+| SOS activated | Rider or driver taps SOS during trip | Pin current location, connect to emergency contacts | Immediate operations bridge |
+| Connectivity loss | Location stream gap beyond threshold | Local cache and queued updates | Post trip reconciliation of telemetry |
+
+Trip End and Payment
+
+At arrival, a combination of geofencing and explicit driver completion ensures correctness. Pricing then computes the fare using transparent components for base, distance, time, and regulated caps. Riders see a clear breakdown including taxes and any wait time or cancellation fees applied under policy. Tips are presented as optional, and receipts are generated with full details and links to report issues. For cashless methods, payment is captured with idempotency to prevent accidental double charges. For cash where allowed, the driver confirms collection and the ledger applies correct cash handling to reconcile later.
+
+Fare Calculation and Presentation
+
+| Component | Description | Source Data | Regulation or Policy Boundaries | Receipts Display |
+| Base fare | Fixed component per trip | City configuration | Minimum fare per regulation | Shown as base |
+| Distance fare | Variable cost per kilometer or mile | GPS measured distance and snapped route | Dynamic rate within allowed bands | Shown with units |
+| Time fare | Variable cost per minute | Trip duration | Caps for heavy traffic periods | Shown with units |
+| Taxes and fees | Applicable taxes and platform fee | Tax engine, platform fee configuration | Local tax rules | Itemized taxes and fees |
+| Wait time or cancel fee | Fair compensation based on policy | Time at pickup, distance traveled toward pickup | Exemptions for specific reasons | Shown when applied with reason |
+| Promotional discount | Promo code or loyalty benefit | Promotions system | Combinability and validity rules | Shown as discount line item |
+| Tip | Voluntary rider amount | Rider input | Optional instant payout fee articulation | Shown post capture |
+
+Driver Earnings and Ledger
+
+Each monetary impact is appended to a double entry ledger that keeps immutable records of credits and debits. Earnings from trips are recorded alongside incentives, adjustments for disputes, promotional subsidies, and platform commissions. The ledger powers the daily eligible balance calculation, which considers unsettled card payments, chargeback risk windows, and any operational holds. Drivers can view a timeline of entries with plain language descriptions and references to trip or case identifiers.
+
+Ledger Event Map
+
+| Entry Type | Credit or Debit | Example Trigger | Eligibility Impact | Reference Artifact |
+| Trip earning | Credit | Completed trip with cashless payment captured | Increases eligible balance after settlement | Trip identifier |
+| Platform fee | Debit | Commission per trip | Immediate deduction | Fee schedule reference |
+| Incentive payout | Credit | Completed incentive target | Eligible immediately | Incentive rule identifier |
+| Tip | Credit | Rider adds tip | Eligible after capture | Trip identifier |
+| Dispute adjustment | Debit or Credit | Fare corrected after case review | Eligible after finalization | Case identifier |
+| Instant withdrawal fee | Debit | Driver selects instant payout | Deducted at withdrawal | Payout reference |
+| Chargeback hold | Debit | Risk system flags a transaction | Temporarily reduces eligible balance | Risk case identifier |
+
+Daily Withdrawals and Settlement
+
+Drivers can initiate a withdrawal daily once they meet configured thresholds, or they can opt into automatic withdrawals at a given time. The system calculates the maximum eligible amount by excluding unsettled card funds and any pending holds. The driver sees a transparent summary before confirming, including any instant settlement fee and settlement ETA that accounts for bank operating hours and holidays. If an attempt fails due to banking network issues, the system retries with exponential backoff and routes to an alternate rail when available. All payout events are reconciled nightly against gateway and bank statements.
+
+Payout Flow States
+
+| State | Description | Driver UI Message | System Action | Exit Condition |
+| Requested | Driver initiated request | Withdrawal requested | Create payout intent and lock eligible amount | Intent created |
+| Processing | Transfer in progress | Funds on the way | Submit to gateway, listen for webhook, update ledger status | Webhook confirms success or failure |
+| Settled | Transfer confirmed by gateway and bank | Funds deposited | Finalize ledger entry, send receipt | Settlement confirmed |
+| Failed | Transfer failed | Payment delayed, retrying | Re queue with backoff, notify support on repeated failures | Next retry scheduled or manual intervention |
+| Canceled | Driver canceled before processing | Withdrawal canceled | Release locked amount | Request canceled |
+
+Ratings, Support, and Continuous Improvement
+
+After each trip, both rider and driver have an opportunity to provide ratings and structured feedback. The questionnaire focuses on clear, objective categories like punctuality, courtesy, cleanliness, and route adherence. Negative selections prompt reason codes to accelerate triage. The help center guides users through common issues, such as fare clarifications or payout timing, with contextual data prefilled. Sensitive issues like harassment or safety concerns are escalated to specialized agents with fast response targets. Insights from ratings and cases feed back into policy adjustments, driver coaching modules, product enhancements, and fraud model updates.
+
+Support Case Lifecycle
+
+| Stage | Description | SLA Target | Responsible Team | Output |
+| Intake | Automatic case creation with trip context | Immediate for safety, under one hour otherwise | Support Level One | Case record with priority |
+| Triage | Categorization and evidence collection | Under two hours | Support Level Two | Assigned owner and plan |
+| Resolution | Policy guided decision or escalation to specialized team | Within defined SLA per category | Support Level Two or Safety Team | Action taken and user communication |
+| Closure | Case closed with quality check | Under one day after resolution | Support QA | Final summary and feedback captured |
+| Learning | Aggregate insights to product and policy | Monthly reviews | Product, Operations, Legal, Security | Change proposals and experiments |
+
+Operational Controls and Observability
+
+Operations teams require real time visibility into the health of matching, trip integrity, and payouts. Dashboards track request to match times, assignment success rates by region and time of day, cancellation reasons, payout processing latency, and failure clusters by bank or rail. Alerting thresholds are tuned to catch performance regressions without causing noise. A runbook library documents recovery actions for issues such as mapping degradation, telephony provider outages, and payout gateway incidents.
+
+Operational Metrics Matrix
+
+| Metric | Definition | Target or SLO | Owner | Action on Breach |
+| Time to assign | Median time from request to driver acceptance | Under sixty seconds in peak markets | Dispatch and SRE | Scale dispatch workers, review scoring weights |
+| Rider cancellation before assignment | Share of requests canceled before match | Under five percent | Product and Operations | Improve ETA estimates and pickup guidance |
+| Driver acceptance rate | Share of offers accepted | Over seventy percent | Driver Operations | Review heatmaps, incentives, and supply balancing |
+| Trip start adherence | Share of trips starting within pickup geofence | Over ninety five percent | Quality and Safety | Enforce pickup code in hotspot zones |
+| Payment success rate | Share of payment captures succeeding on first attempt | Over ninety nine percent | Payments and Finance | Retry optimization and gateway failover |
+| Payout settlement within promise | Share of payouts arriving within communicated window | Over ninety eight percent | Finance and Treasury | Switch rails, notify drivers, recalculate ETAs |
+| Incident response time for safety | Time from SOS to agent engagement | Under fifteen minutes | Safety | Page on call, run playbook, escalate externally |
+
+Data Privacy and Security Embedded in Workflow
+
+At each stage, the platform enforces privacy and security controls. Personal phone numbers are never exposed; masked calling is default. Location data is minimized and retained according to configured schedules. Access to trip details in the admin console is limited by role and purpose, and all sensitive queries are logged for audit. Payout destination details are encrypted and only accessible to finance roles under dual control. Consent for collecting and using gender data is explicit, with clear purpose statements and options to learn more or contact support.
+
+Regionalization and Policy Toggle Examples
+
+In jurisdictions where same gender matching requires special handling, the platform can be configured to present a choice model that retains safety benefits without violating local rules. This includes neutral default matching with opt in preference and clear disclosures, or a region wide alternative where gender data is used only for safety communications and not for dispatch filtering. The workflow adjusts messages, consent text, and system rules accordingly. Rollout of such configurations uses feature flags and staged cohorts to reduce risk.
+
+Service Resilience and Degradation Paths
+
+Under stress conditions or partial outages, the system degrades gracefully. If mapping services are degraded, the app uses last known tiles and simplified route lines. If telephony masking is unavailable, in app chat receives priority with push messages. If a payment gateway is slow, the platform shifts capture to a secondary gateway and clearly communicates any delay in receipt generation. The matching engine can switch to simplified scoring that reduces CPU per request to keep assignment times stable.
+
+Governance and Auditability
+
+Every transition in the workflow emits immutable audit events with time synchronization. The system maintains sequence integrity for critical flows such as match to start to end, and payout requested to settled or failed. Administrative actions in the console, including document approvals, fee adjustments, or payout overrides, require justification notes and optional dual approval above thresholds. Quarterly audits verify that controls are functioning and that variances have acceptable explanations.
+
+This end to end workflow forms the backbone of Rapido SafeMatch Rides, ensuring that safety, clarity, and fairness are maintained while providing reliable service delivery and daily financial liquidity to the driver community.
+
+
+6. Future Enhancements
+
+Overview
+
+The following enhancements extend the core value proposition of Rapido SafeMatch Rides and are selected for their potential to improve safety, reliability, affordability, driver stability, and operational efficiency. Each enhancement is detailed with business rationale, user experience considerations, system design implications, dependencies, risk assessment, and measurable outcomes. The roadmap balances near term wins that compound trust with medium and long term investments that expand market reach and resilience.
+
+Prioritization Method
+
+Enhancements are prioritized using a value versus effort lens, tempered by risk and dependency complexity. Value encompasses direct revenue impact, cost reduction, risk reduction, and customer experience improvement. Effort considers engineering complexity, integration footprint, and change management overhead. Where uncertainty is high, controlled experiments and pilot programs reduce risk before broad rollout.
+
+Scheduled Rides with Guaranteed Same Gender Matching
+
+Business Rationale
+
+Many riders require certainty for airport departures, medical appointments, and late night commutes. Guaranteed scheduled rides reduce anxiety, improve conversion for time sensitive trips, and create predictable demand for drivers. This enhancement also improves supply shaping by enabling early driver commitment in thin supply periods.
+
+User Experience
+
+Riders select a time window with clear pickup tolerance. They see an upfront price lock or a transparent dynamic window depending on regulations. A three step confirmation sequence covers pickup notes, contact preferences, and safety options like mandatory pickup code. Drivers receive scheduled requests with commitment windows, penalties for no show balanced by fair exceptions, and incentives for on time arrival.
+
+System Design
+
+The dispatch engine gains a future order book that reserves eligible drivers. A scheduler service manages reminders, pre assignment windows, and fallbacks if a driver cancels. Pricing supports reservation fees where allowed. Risk systems perform pre trip checks such as document expiry and regional policy changes. Notifications sequence across booking confirmation, T minus reminders, and driver assignment announcements.
+
+Dependencies and Risks
+
+Dependencies include calendar and reminder infrastructure, pricing for reservations, and updated legal disclosures. Risks include no shows and policy complexity for penalties; mitigation includes clear rules and opt out windows. Technical risk includes synchronization drift between scheduled slots and real time availability; mitigation includes lock free reservations with near time revalidation.
+
+Success Metrics
+
+On time pickup rate for scheduled trips, cancellation rate prior to pickup window, driver commitment rate, scheduled trip conversion, support contacts per thousand scheduled trips.
+
+Pooling for Same Gender Riders
+
+Business Rationale
+
+Pooling reduces cost per rider while increasing driver utilization. Same gender pooling respects the platform’s safety promise and can attract budget sensitive riders during peak demand. Over time, pooling can significantly increase completed trips per hour and reduce environmental impact per kilometer.
+
+User Experience
+
+Riders opt into pooling and see estimated pickup windows, potential additional stops, and a guaranteed same gender pool. The app shows seat allocation and arrival sequencing. Drivers follow a guided route with clear instructions for multi stop pickups and drop offs.
+
+System Design
+
+The matching engine gains batch optimization that considers compatible routes and time windows for riders sharing the same gender requirement. The routing engine supports multi node navigation with live resequencing when riders cancel. Fare splitting logic allocates costs fairly based on shared segments. Safety checks extend to group dynamics with clearer pickup codes and name checks.
+
+Dependencies and Risks
+
+Dependencies include routing enhancements and updated pricing models. Risks include increased operational complexity and edge cases with late cancellations; mitigations include conservative initial constraints and strong UI guidance.
+
+Enhanced Real Time Safety Suite
+
+Business Rationale
+
+Proactive and context aware safety sensing reduces incident probability and builds trust. A richer safety suite can lower support costs by preventing escalations and by providing higher quality telemetry when incidents occur.
+
+Capabilities
+
+Proactive check ins prompt rider or driver when unusual patterns are detected. Background risk scoring aggregates signals such as time of day, location risk profiles, and device indicators. A dedicated live safety operations view shows active high risk trips with one click contact. Integration options with local emergency services are explored where appropriate and lawful.
+
+Identity Refresh and Confidence Upgrades
+
+Business Rationale
+
+Maintaining a high integrity environment requires periodic identity and document refresh with minimal disruption. This reduces account takeovers, policy gaming, and payout fraud risk.
+
+Approach
+
+Lightweight liveness and selfie checks are scheduled with grace windows. Document refresh is required prior to expiry with reminders starting well in advance. The system uses risk based triggers to prompt refresh earlier for accounts showing anomalous behavior.
+
+Anomaly Detection for Marketplace Health
+
+Business Rationale
+
+Pattern detection enables early detection of coordinated fraud, location spoofing, and payout abuse. By identifying anomalies quickly, the platform avoids costly incidents and preserves trust.
+
+Driver Success Program
+
+Business Rationale
+
+A systematic program for driver education and rewards can increase earnings stability, reduce incidents, and lower churn. Safety bonuses, on time streak rewards, and partnerships with fuel or charging providers create tangible benefits.
+
+Customer Loyalty Layers
+
+Business Rationale
+
+Ride bundles and safe ride passes increase predictability for riders and encourage repeat usage. Off peak incentives help smooth demand.
+
+Accessibility Improvements
+
+Business Rationale
+
+Accessibility boosts inclusivity, compliance, and market reach. It can also reduce customer effort and support contacts.
+
+Low Connectivity Resilience
+
+Business Rationale
+
+In many markets, connectivity is intermittent. Resilience reduces drop offs, cancellations, and support complaints.
+
+Globalization and Regional Compliance
+
+Business Rationale
+
+Expanding to new regions requires regional policy toggles, localized language and formats, and data residency controls where required by law.
+
+Financial Wellness Features for Drivers
+
+Business Rationale
+
+Financial stability promotes long term driver engagement. Features such as earnings forecasts and savings envelopes help drivers plan and reduce stress.
+
+Advanced Payouts
+
+Business Rationale
+
+More flexibility in payouts attracts and retains drivers. Options include instant withdrawals, split destinations, and multiple rails.
+
+Admin and Operations Toolkit Upgrades
+
+Business Rationale
+
+A powerful toolkit increases operational leverage and reduces errors. Granular permissions, case management playbooks, and immutable audit logs improve governance and speed.
+
+Observability and Reliability Enhancements
+
+Business Rationale
+
+As the platform scales, proactive monitoring and robust rollback capabilities are essential. End to end tracing from match to settle reduces mean time to detect and mean time to resolve.
+
+Data and Experimentation Platform
+
+Business Rationale
+
+Rapid learning cycles require reliable experimentation with privacy safe cohorts. Testing new safety prompts, pricing strategies, and navigation tweaks drives continuous improvement.
+
+Trustful Communications and Content Moderation
+
+Business Rationale
+
+Safe and respectful communication prevents harassment and builds trust. Moderation filters and voice masking protect users.
+
+Community and Partnerships
+
+Business Rationale
+
+Partnerships with universities, corporate campuses, and event organizers can create safe transport programs and drive adoption. Dedicated pickup zones and coordinators increase throughput and safety during peak loads.
+
+Green Mobility Path
+
+Business Rationale
+
+Encouraging eco friendly vehicles and driving behavior supports sustainability goals and can attract environmentally conscious riders.
+
+Roadmap Delivery View
+
+Table 6.A Roadmap Horizon
+| Horizon | Themes | Representative Deliverables | Expected Outcomes |
+| Near term | Scheduled rides, payout resilience, identity refresh | Order book and scheduler, alternate payout rail, periodic liveness checks | Higher reliability, stronger trust, smoother cash flow |
+| Mid term | Pooling, anomaly analytics, financial wellness | Same gender pooling, streaming anomaly detection, savings envelopes | Better affordability, safer marketplace, driver stability |
+| Long term | Globalization, green mobility, experimentation | Region descriptor system, eco program, end to end experiment framework | Scalable growth, sustainability, continuous optimization |
+
+Experimentation and Rollout Strategy
+
+Enhancements are rolled out with staged cohorts and feature flags. Early pilots run in select cities or user segments with clear stop conditions. Data collection frameworks ensure that success metrics are trustworthy. Communication plans accompany rollouts to set user expectations and to reduce confusion. In regulated features such as pooling or scheduled ride guarantees, legal review precedes any pilot.
+
+
+7. Success Criteria
+
+Overview and measurement philosophy
+The success criteria for Rapido SafeMatch Rides define clear, measurable outcomes spanning user value, safety and trust, operational excellence, financial health, and regulatory compliance. The philosophy is to identify a small number of north star outcomes that reflect durable value to riders and drivers, then cascade them into specific metrics, service level objectives, and quality gates. Measurement relies on instrumentation across the rider and driver applications, backend services, data pipelines, and the admin console. Every criterion must be objectively testable with a known data source, a defined owner, a baseline, a target, a horizon, and a review cadence. Thresholds are calibrated by phased launch regions to account for local variability in demand density, connectivity, and regulations.
+
+Primary outcome metrics
+The platform succeeds when riders consistently get safe, comfortable, and timely trips from drivers of the same verified gender, while drivers earn predictable income with transparent daily withdrawals. The core outcomes are safety incident minimization, reliable same gender matching at fast ETAs, on time payout settlement with strong reconciliation, high service quality reflected in ratings and repeat usage, and efficient unit economics that support sustainable growth.
+
+KPI target matrix
+KPI | Definition | Baseline | Target | Measurement window | Owner | Data source | Frequency | Segment
+Conversion to completed trip | Percentage of requested rides that complete successfully | Current regional benchmark 58 to 65 percent | 72 percent within three months after launch, 78 percent within six months | Rolling 30 days | Product owner | Analytics events and database trips table | Weekly | Per city and time of day
+Same gender rule adherence | Share of matched rides that comply with strict same gender policy across dispatch, reassignment, and post trip flows | Initial integration test indicates 99.5 percent adherence | 99.98 percent or better, no Sev 1 violations | Continuous | Security and backend lead | Matching logs and audit trails | Daily | Global
+Median time to match | Time from request to driver acceptance P50 and P90 | P50 18 seconds, P90 45 seconds | P50 under 12 seconds, P90 under 30 seconds in top cities | Rolling 7 days | Backend lead | Dispatch telemetry | Daily | City and demand band
+Safety incidents per 10k trips | Confirmed safety events requiring human intervention | 3.5 per 10k trips | Under 2.0 per 10k trips within two months, under 1.0 per 10k within six months | Monthly | Safety program manager | Support tickets and incident system | Monthly | City and time band
+Payout success rate | Share of driver payout jobs that settle successfully within promised ETA | 97.5 percent same day in pilot | 99.5 percent same day, 99.9 percent within 24 hours | Rolling 14 days | Finance lead | Ledger, payout gateway webhooks | Daily | Bank and rail
+Net promoter score riders | Net promoter score based on post ride survey | 34 in pilot | 50 plus within six months | Quarterly | Product research | Survey system | Quarterly | City cohort
+Net promoter score drivers | Net promoter score based on weekly in app prompt | 28 in pilot | 45 plus within six months | Quarterly | Driver operations | Survey system | Quarterly | Vehicle type and tenure
+Cancellation rate rider initiated | Share of ride requests canceled by riders post match | 12 percent | 8 percent within three months | Rolling 30 days | Operations | Analytics events | Weekly | City, pickup type
+Cancellation rate driver initiated | Share of ride requests canceled by drivers post acceptance | 9 percent | 5 percent within three months | Rolling 30 days | Driver operations | Analytics events | Weekly | City, driver tenure
+On app SOS response time | Time from SOS trigger to human engagement | Median 45 seconds | Median under 25 seconds, P95 under 60 seconds | Continuous | Safety team | Safety console | Weekly | Region
+Fraud attempt rate | Share of rides or payouts flagged as high risk by internal models | 1.2 percent | Under 0.5 percent with no revenue leakage trends | Rolling 30 days | Security lead | Risk pipeline | Weekly | City and persona
+App crash free sessions | Share of sessions without app crash rider and driver | 98.2 percent rider, 97.5 percent driver | 99.6 percent rider, 99.3 percent driver | Rolling 7 days | Mobile lead | Crash reporting tools | Daily | OS version
+Accessibility pass rate | Conformance to WCAG AA for critical flows | Partial | Full AA for onboarding, booking, safety, and payouts | Before each release | Design lead | Accessibility audits | Per release | Global
+
+Service level objectives and error budgets
+Area | SLO | Error budget period | Monitoring source | Escalation trigger | Owner
+Match API availability | 99.95 percent monthly | Monthly | Synthetic monitors and API gateway | Breach of weekly error budget or two consecutive five minute red alerts | SRE lead
+Payout job reliability | 99.9 percent monthly success initiation and webhook confirmation | Monthly | Job queue and finance reconciler | Two consecutive hourly dips below 99.5 percent | Finance engineering
+Push notification latency | 95 percent delivered in under 10 seconds | Weekly | Firebase and APNs reports | Two hours below threshold | Mobile lead
+Location stream continuity | 99.9 percent uptime and correct ordering | Monthly | Websocket monitors | P95 gap exceeds 10 seconds for 30 minutes | Backend lead
+Identity verification SLA | 90 percent under 10 minutes for automated KYC | Monthly | KYC provider dashboards | More than 15 percent backlog over 1 hour | Compliance owner
+
+Quality gates for release readiness
+Gate | Quantitative threshold | Owner | Tooling | Release stop criteria | Notes
+Automation regression | 98 percent pass rate, zero Sev 1 failures | QA lead | CI pipeline | Any Sev 1 or more than three Sev 2 failures | Must include smoke on critical flows
+App performance | Cold start under 2.5 seconds P50 | Mobile lead | Device farm | P50 exceeds target for two key devices | Cover top three Android tiers and latest iOS
+Security scanning | Zero critical vulnerabilities in dependencies | Security lead | SCA and SAST scanners | Critical issue present without mitigation plan | Document accepted risk if any
+Store policy compliance | Zero blockers on app store validations | Mobile lead | App store validation tools | Any blocker unresolved | Prepare compliance checklist per region
+
+Success by persona
+Persona | What success looks like | How it is measured | Example
+Rider seeking comfort | Fast matching with same gender driver, safe trip, clear pricing | Conversion, ETA, rating, safety incident rate | A woman requests a trip at night and is matched within 15 seconds with a woman driver, completes safely, rates five stars
+Driver seeking reliable income | Clear earnings, predictable daily withdrawals, minimal disputes | Payout success rate, dispute rate, driver NPS | A man completes six trips and withdraws funds same day with clear ledger entries and no surprises
+Operations manager | Stable fulfillment, low cancellations, manageable support load | Cancellations, support tickets per 1k trips | A city sees cancellations drop from 11 percent to 7 percent and tickets per 1k trips fall by 30 percent
+Finance controller | Clean reconciliation and low processing costs | Reconciliation exceptions, cost per payout | Exceptions below 0.2 percent, cost per payout below target
+Regulator or compliance reviewer | Clear enforcement of policy and privacy | Adherence logs, privacy audits | Quarterly audit passes with no critical findings
+
+Experimentation and learning plan
+Experiment | Hypothesis | Metric movement expected | Guardrails | Duration | Decision criteria
+Driver instant payout fee tuning | Lower instant fee increases adoption without spiking support issues | Instant payout adoption up 15 percent | Support tickets per 1k drivers not above baseline plus 5 percent | Two weeks | Adopt if adoption uplift exceeds 10 percent and guardrails hold
+Pickup PIN requirement in high risk zones | Mandatory PIN lowers safety escalations | Safety incidents per 10k down 20 percent in zones | Conversion not down more than 2 percent | Four weeks | Roll out zone wide if incidents drop 15 percent or more
+Heatmap guidance refinement | Clearer guidance improves acceptance | Acceptance rate up 5 percent in peak | Driver online hours not down | Two weeks | Keep if acceptance rises and online hours stable
+
+Data and instrumentation plan
+The platform instruments every critical step with consistent event schemas, ensuring traceability from request through payout. Events include request_created, match_found, driver_accepted, trip_started, trip_completed, payment_captured, payout_initiated, payout_settled, sos_triggered, and safety_case_opened. Each event carries standardized attributes including anonymized user identifiers, timestamps in UTC with precision to milliseconds, region and city codes, device metadata, and policy flags that confirm same gender enforcement state. Data is validated by nightly completeness checks and schema conformance tests. Dashboards in the analytics layer provide segmentable views by city, time of day, and persona. A privacy review enforces that sensitive attributes are collected with consent, minimized, and masked in reporting where not necessary.
+
+Compliance and audit success criteria
+Regulatory and policy alignment is a defining success dimension. Compliance criteria include transparent and consent based handling of the gender attribute, strict adherence to local rules where same gender matching may require alternate default behavior, timely response to data subject requests, visible safety disclosures, and accurate retention and deletion. Evidence comes from access logs, policy versioning records, support scripts, and an audit ready changelog. A region cannot exit pilot until it meets certifications and passes a two week compliance observation with zero critical issues.
+
+Accessibility and inclusive design success criteria
+The rider and driver applications must be usable by people with diverse abilities. Success includes screen reader support on onboarding, booking, safety, and payout screens, dynamic type support for large text, sufficient contrast for texts and tap targets, and error messaging that is actionable and readable. Usability tests are run with assistive technology users during beta. Release cannot proceed if any critical accessibility defect is unresolved in critical flows.
+
+Security and privacy success criteria
+Security success balances prevention, detection, and response. Criteria include strong authentication with short lived tokens, least privilege access for admin roles, encryption in transit and at rest, key rotation policies, and periodic access reviews. Privacy success is measured by zero unauthorized data exposures, timely handling of data rights requests, and transparency of privacy notices. A security control table defines controls, frequency, and evidence required.
+
+Operational readiness and support success criteria
+Operational success criteria cover on call staffing, runbook completeness, alert noise management, and support SLAs. A city launch must not proceed until runbooks exist for matching degradation, payout delay, KYC outage, and safety incidents. Support must meet first response SLAs for high priority tickets and maintain high resolution quality scores.
+
+Financial and unit economics success criteria
+Financial health requires positive or improving contribution margins per trip, controlled processing and communication costs, and effective incentives. Targets adjust by market maturity. The finance team monitors cost per ride for maps, communications, payments, and support, and evaluates payoff of promotions against lifetime value dynamics.
+
+
+8. Current State
+
+Context and business environment
+The current environment reflects a mature ride hailing operation with standard matching and payout practices that are being extended to deliver strict same gender matching and daily driver withdrawals. Demand is heterogeneous across cities, with predictable peaks during commute hours and weekends. Driver supply is adequate in central districts and constrained in peripheral areas during off peak times. Customer expectations lean toward fast ETAs, predictable pricing, and transparent safety features. The regulatory environment varies by region, and in some jurisdictions explicit gender based matching requires special disclosures or alternative configurations.
+
+As is user journeys
+Riders install the app, sign up with phone verification, and request rides by selecting pickup and destination. Gender selection exists as a profile attribute for a subset of users but is not universally enforced in matching in non pilot regions. ETAs are generally accurate in dense areas. Payments are primarily cashless but cash is still present in some regions. Support is accessed through in app help and callback options.
+
+Drivers onboard through a guided flow with identity documents, driving license, and vehicle details. KYC is required to unlock payouts. Earnings accrue in a wallet like ledger. Withdrawals are available on a daily basis in pilot regions with settlement subject to bank cutoffs, while other regions still operate on weekly settlement cycles. Drivers can view incentives in app, but incentive structures differ by city.
+
+As is metrics baseline by representative city
+Metric | City center baseline | Suburban baseline | Notes
+Conversion to completed trip | 64 percent | 54 percent | Higher cancellations in low density areas
+Median time to match | 16 seconds | 28 seconds | P90 at 42 seconds city, 58 seconds suburban
+Driver initiated cancellations | 8 percent | 11 percent | Often due to long pickups or bad routing
+Rider initiated cancellations | 10 percent | 13 percent | Price sensitivity and changing plans
+Safety incidents per 10k trips | 3.2 | 3.7 | Non severe incidents dominate
+Payout success within promised window | 98.2 percent | 97.6 percent | Bank holiday effects
+Driver NPS | 31 | 26 | Lower in areas with fewer incentives
+Rider NPS | 36 | 30 | Lower in late evening suburban windows
+
+Core systems inventory
+System | Purpose | Owner | Current version | SLA | Pain points | Planned changes
+Rider mobile app | Rider booking and trip experience | Mobile lead | v3.8 React Native | 99.5 percent crash free | Occasional GPS drift in low connectivity areas | Improve location SDK and caching for weak networks
+Driver mobile app | Driver online experience and earnings | Mobile lead | v3.7 React Native | 99.2 percent crash free | Background location permissions friction on Android | Enhance onboarding education and OS specific prompts
+Admin console | Operations and support | Product owner | v2.3 React web | 99.9 percent | Complex navigation for dispute workflows | Redesign case management flows
+API gateway | Auth, routing, rate limiting | Backend lead | v1.8 Node.js Express | 99.95 percent | Spiky load during events | Autoscale policies and cache headers
+Dispatch service | Matching, assignment, reassignments | Backend lead | v2.4 Node.js Express | 99.95 percent | Limited awareness of gender eligibility in non pilot | Integrate strict policy filter and audit logs
+Payout service | Ledger and payout orchestration | Finance engineering | v1.9 Node.js Express | 99.9 percent | Settlement delays during holiday cutoffs | Add secondary rails and better ETA messaging
+KYC service | Identity verification | Compliance owner | v2.1 Node.js with provider SDK | 99.9 percent | Edge case handling for document variants | Add manual fallback and smarter document parsing
+Maps and routing | Geocoding, routing, ETA | Backend lead | Maps SDK 5.x | External SLA dependent | Peak time cost spikes and occasional ETA bias | Calibrate local traffic model and fallback provider
+Communications | SMS, voice, email, push | Mobile lead | Multi vendor | External SLA dependent | SMS deliverability drops in some networks | Add sender ID variants and in app inbox nudges
+Analytics pipeline | Event ingestion and dashboards | Data lead | v1.6 | 99.9 percent | Late arriving data affects morning dashboards | Introduce stream processing for key KPIs
+Support system | Ticketing and macros | Support manager | v1.5 | 99.9 percent | Limited context auto attach for tickets | Add trip context auto attach
+
+Technology stack summary
+Layer | Technology | Deployment
+Mobile apps | React Native, TypeScript, Fastlane | iOS and Android app stores with staged tracks
+Web admin | React, TypeScript, Material UI | Kubernetes hosted behind CDN and WAF
+APIs and services | Node.js, Express, Mongoose, JWT, OpenAPI | Docker, Helm, Kubernetes
+Datastores | MongoDB Atlas, Redis | Regional clusters and caches
+Messaging | Kafka optional, SNS SQS optional | Managed service per region
+Observability | OpenTelemetry, Prometheus, Grafana, OpenSearch | Managed stack with retention policies
+Security | Vault Secrets Manager, KMS, SAST SCA, container scanning | CI CD integrated controls
+
+Data model baseline
+Entity | Key attributes today | Primary identifiers | Sensitive fields | Retention policy | Notes
+User rider | Name, phone, email, gender attribute optional, preferences | User id | Phone, email, gender | Retain trip and receipts per legal requirements, delete inactive accounts upon request | Gender attribute not always verified
+Driver | Name, phone, gender, license, KYC status, vehicle | Driver id | License, KYC docs | Retain per compliance for payouts and tax | Gender verified in pilot
+Vehicle | Plate, type, color, capacity | Vehicle id | Plate | Retain while active, archive after deactivation | Tied to driver
+Trip | Pickup, drop, timestamps, fare, ratings, status | Trip id | None direct PII, linked to users | Legal retention | Contains policy flags
+Ledger entry | Amount, type, trip reference | Entry id | None | Permanent for financial audit | Double entry model in pilot
+Payout | Amount, bank account masked, status | Payout id | Bank account reference masked | Legal retention for finance | Webhook references used for reconciliation
+Support ticket | Type, severity, notes | Ticket id | May include PII if uploaded | Retain per support policy | Plan to add redaction for attachments
+
+Process baseline and responsibilities
+Process | Steps today | Primary role | Tooling | Known gaps
+KYC verification | Document capture, automated check, manual fallback | Compliance operations | KYC provider portal and admin console | Manual fallback SLA variability and evidence storage inconsistencies
+Ride matching | Search available drivers by proximity and acceptance likelihood | Backend engineering | Dispatch service and analytics model | Gender eligibility not universally enforced
+Trip support | L1 triage, L2 investigation, safety escalation | Support team | Support system and admin console | Context is not automatically attached in all cases
+Disputes and refunds | Intake, evidence review, decision | Support and finance | Admin console | Limited charge classification and evidence templates
+Payout orchestration | Eligibility check, job creation, gateway call, webhook reconciliation | Finance and backend | Payout service and finance tools | Holiday handling messaging and retries across rails
+Incident response | Alert, triage, contain, communicate, RCA | SRE and security | Pager and incident tooling | Status page updates are manual and delayed
+
+Compliance baseline
+Domain | Current status | Evidence | Gaps | Planned action
+Gender data consent and purpose | Implemented in pilot, partially rolled out | Consent logs and privacy notice | Not uniform across regions | Expand to all regions with localized notices
+Role based access | Implemented | Access logs and RBAC configs | Periodic reviews manual | Automate quarterly access reviews
+Data retention | Implemented | Retention configs | Some legacy records require cleanup | Backfill deletion tasks and audit
+Same gender policy enforcement | Implemented in pilot regions | Matching logs with policy flags | Partial in non pilot regions | Global rollout with remote configuration
+Anti discrimination review | In review for some jurisdictions | Legal memos | Pending in two regions | Conclude reviews before launch
+
+Operational health snapshot
+Health area | Indicator | Current level | Target | Notes
+On call coverage | 24 by 7 with rotations | Adequate | Maintain | Need follow the sun handoff improvement
+Alert fatigue | Average alerts per on call shift | High in payout module | Reduce by 30 percent | Tune thresholds and deduplicate
+MTTD | Mean time to detect | 6 minutes | Under 3 minutes | Add additional synthetic checks
+MTTR | Mean time to resolve | 48 minutes | Under 30 minutes | Improve runbooks and auto remediation
+Change failure rate | Releases causing incidents | 8 percent | Under 3 percent | Strengthen canary and rollback
+
+Financial baseline and operating costs
+Cost category | Current estimate per month | Unit drivers | Notes
+Infrastructure compute and storage | 120000 USD | Trip volume and peak concurrency | Cost spikes during promotions
+Maps and routing | 40000 USD | Requests per thousand | Overage risk during events
+SMS and voice | 18000 USD | OTPs and masked calls | Explore regional providers
+Payment processing | 1.9 percent blended of GMV | Transaction volume and method mix | Optimize card to local rails
+Payout fees | 0.32 USD per payout equivalent | Payout count and rail | Encourage daily batching where compliant
+Support operations | 90000 USD | Ticket volume and staffing | Reduce with self service
+Compliance and KYC | 30000 USD | Verification count | Balance automation with manual review
+
+Vendor landscape and dependencies
+Provider | Service | Contract term | SLA | Risk | Mitigation
+Primary payment gateway | Payments and payouts | 2 years | 99.9 percent | Medium | Secondary gateway enabled
+KYC provider | Identity and liveness | 1 year | 99.9 percent | Low | Manual fallback and dual vendor proof of concept
+Maps provider | Maps and routing | Annual | External SLA | Medium | Price protection and secondary maps fallback
+SMS provider | OTP and notifications | Annual | Regional variance | Medium | Multi sender IDs and multiple providers
+Push notification services | Push delivery | Platform dependent | Platform SLA | Low | In app inbox fallback
+Crash reporting | Client stability | Annual | N A | Low | Device farm tests
+
+Gap analysis against target state
+Capability | As is status | Desired target | Gap severity | Root cause | Proposed remediation | ETA
+Strict same gender enforcement | Partial | Global and strict | High | Dispatch filter not universal | Extend policy flags and hard filters | 6 weeks
+Daily withdrawal resilience | Partial | Same day in all pilot regions | Medium | Bank and messaging gaps | Secondary rails and clearer ETA | 4 weeks
+Automated reconciliation | Partial | Fully automated | Medium | Webhook variance | Normalization layer and retries | 5 weeks
+Safety suite maturity | Moderate | Advanced | Medium | Limited proactive checks | Proactive check ins and trip anomaly alerts | 8 weeks
+Accessibility AA | Partial | Full AA for critical flows | High | Legacy UI components | Accessibility audit and redesign of key screens | 10 weeks
+
+Known issues and technical debt
+Issue | Impact | Frequency | Owner | Workaround | Remediation plan
+Android background location prompt confusion | Driver app remains offline unintentionally | Moderate | Mobile lead | In app education | Update permission flow and OS specific guidance
+GPS drift in low connectivity | ETA inaccuracies | Intermittent | Backend lead | Higher pickup buffer | Improve location fusion and map matching
+Manual KYC fallback bandwidth | Slow verification during peak | Occasional | Compliance | Prioritization rules | Expand reviewer pool and better tooling
+Payout exception handling | Delay in communication to drivers | Periodic | Finance engineering | Manual status updates | Automatic status page and driver notifications
+
+Illustrative as is process narratives
+Ride request to match
+A rider enters pickup and drop off, the app queries the dispatch service which selects candidates by proximity and quality score. Gender is applied as a soft filter in non pilot regions and as a hard filter in pilot regions. If no eligible driver is found within the first radius, the radius expands, then falls back to a suggestion to wait or schedule. Upon driver acceptance, both parties receive confirmation and can communicate through masked channels.
+
+Payout initiation to settlement
+The driver earnings ledger accumulates per completed trip. At the end of the day or upon request, the payout service checks eligibility including KYC status, minimum balance, and risk flags. A payout job is created and sent to the primary gateway. Webhook confirmation updates the ledger to settled status. If the bank is offline, the system retries with exponential backoff and flags the payout for monitoring. Drivers see status reflected in the earnings screen with clear messaging. In some regions the payout moves to next business day due to bank cutoff times.
+
+Readiness for scale and immediate next steps
+The current state demonstrates a stable foundation with known gaps in strict policy enforcement, payout resilience messaging, and accessibility. Instrumentation and dashboards exist but need additional segments for policy adherence and payout end to end timing. Teams are aligned on remediation with short to medium term timelines, and vendor diversification is underway for critical paths. Regional compliance reviews are scheduled to ensure lawful operation in all launch markets.
+
+Dependencies and interactions among teams
+Mobile engineering depends on backend services for policy flags and on design for accessibility components. Backend depends on finance engineering for payout consistency and on compliance for KYC decisions. Operations depends on support and safety teams for incident preparedness. A coordinated delivery plan integrates these dependencies via sprint goals and release trains aligned with the target state milestones.
+
+Summary of current state posture
+The platform is serviceable and reliable for standard ride hailing and already demonstrates promising early results for same gender matching and daily payouts in pilot regions. The most important work involves universalizing strict policy enforcement, strengthening payout resiliency and communication, and closing accessibility and compliance gaps before major expansion. Continuous improvement, grounded in the measurement framework defined in the success criteria, will guide city by city rollouts with controlled risk and high user trust.
+
+
+9. Glossary
+
+Purpose and scope of this glossary
+This glossary serves as the canonical reference for terms, phrases, abbreviations, and status codes used across the Rapido SafeMatch Rides program. It is intended for product managers, business analysts, engineers, designers, data scientists, operations, finance, legal, security, and customer support teams. The content aligns definitions across business and technical contexts, reduces ambiguity in requirements and test cases, and expedites onboarding of new stakeholders. Every definition provides contextual meaning, and wherever useful, examples are included to show how the term appears in production logs, user interfaces, reports, or customer communications.
+
+How to read the glossary
+Terms are grouped thematically to simplify discovery and reduce duplication. The same term can appear in multiple contexts if the nuance differs between business and technology usage; in such cases a primary definition is specified and contextual notes clarify differences. Cross-references are included to show related terms. Example values show practical usage and expected formats. Tables provide quick-look summaries for operations, finance, support, and analytics. Where applicable, mappings to system codes and event names are provided to make test case design and data validation more consistent.
+
+Naming and casing conventions
+Field names in APIs and events use lowerCamelCase. Database columns use snake_case. UI labels are sentence case. Internal roles are Title Case. Codes and enumerations are UPPER_SNAKE_CASE. Time values are expressed in ISO 8601 UTC unless a specific regional display format is stated. Currency values are decimal with two places unless a local regulation defines otherwise. Distances are in meters internally and displayed in kilometers or miles according to locale.
+
+Master quick reference table
+
+| Term | Primary Definition | Context and Notes | Example |
+| Rider | Individual requesting and taking trips via the rider application | Must declare and verify gender; can save payment methods; can share live trip with trusted contacts | A rider requests a trip from Central Square to Riverside at 18:10 local time |
+| Driver | Individual providing trips via the driver application | Must complete KYC, document checks, gender verification, and vehicle eligibility prior to going online | A driver accepts a trip, navigates to pickup, and completes the ride |
+| Captain App | Internal synonym for the driver mobile application | Used in operations and training materials | Driver opens Captain App and goes online |
+| Same-gender matching | Policy and algorithm pairing riders with drivers of identical verified gender | Applied end-to-end in search, assignment, reassignments, and post-trip flows | A woman rider is matched only with a woman driver |
+| Gender declaration | Self-identified gender provided by the user at signup or during profile update | Changes require verification and are subject to cooldown to prevent misuse | Rider declares female at signup, then completes optional verification |
+| Gender verification | Evidence-backed process to validate declared gender | Evidence may include document review and liveness; manual review for edge cases | Admin approves gender verification after document match |
+| Matching engine | Set of services selecting the best eligible driver for a ride request | Filters by gender, availability, proximity, ETA, quality score, and policy eligibility | Engine returns candidate list filtered to same gender then ranks by ETA and score |
+| Service zone | Geofenced area where the service is available and policies are enforced | Defines pricing, operating hours, restricted areas, and compliance configurations | Zone X prohibits airport pickups; Zone Y allows extended hours |
+| Trip lifecycle | Ordered states from request to completion | request_created, offer_sent, accepted, arriving, at_pickup, in_progress, completed, cancelled | Trip transitioned from arriving to at_pickup at 19:02:15Z |
+| PIN to start | Optional numeric code required to start a trip | Displayed to rider; driver must enter to begin trip; mitigates mismatches | PIN 4286 is entered by driver before starting the trip |
+| Fare estimate | Pre-booking price estimate shown to rider | Combines base fare, time, distance, taxes, and dynamic rules; shows range where legally required | Estimated fare 240–280 currency units |
+| Platform fee | Commission or service fee charged by the platform | Percentage and or flat components, disclosed in receipts and statements | 15 percent commission plus 3 currency units per trip |
+| Wallet | Ledger-backed balance for a user within the platform | Driver wallet accrues earnings; rider wallet holds credits and refunds | Driver wallet balance increases by 185.20 after trip completion |
+| Daily withdrawal | Driver-initiated payout of available wallet funds | Subject to cutoffs, limits, fees, and KYC; instant payout may be available with a fee | Driver withdraws 1,500 currency units before 20:00 cutoff |
+| Settlement | Movement of funds from platform to driver bank or wallet | Reconciled against gateway webhooks and bank statements | Settlement reference SET-2025-11-10012345 |
+| Hold | Temporary retention of funds pending risk, dispute, or compliance checks | Applies to disputed trips, suspected fraud, or negative balance scenarios | 300 currency units placed on hold for dispute case |
+| Chargeback | Cardholder bank reversal of a previously settled transaction | Causes negative adjustment and potential fee; requires evidence package | Chargeback reason code 13.3 Merchandise Service Not Received |
+| Risk flag | Programmatic indicator of potential trust or safety concern | Triggered by velocity checks, geospatial anomalies, device mismatches, or behavior patterns | Multiple signups from same device in 24 hours |
+| SOS | Emergency feature enabling rapid escalation and location sharing | Notifies safety team and trusted contacts; may integrate with local authorities | Rider triggers SOS; safety specialist initiates outreach |
+| Masked communication | Proxy calling and chat to hide personal phone numbers | Calls routed via anonymized numbers; chat redactions applied where necessary | Voice calls appear from a virtual number that expires post-trip |
+| RBAC | Role-Based Access Control | Restricts console features to authorized roles; audited | Finance Analyst role cannot modify pricing rules |
+| Audit log | Immutable record of administrative and critical user actions | Time-synced, tamper-evident storage; enables compliance and incident reviews | Admin changed payout config; audit log recorded user, time, and diff |
+| Data retention | Policy specifying how long data is stored and when it is deleted | Differs by data type; subject to legal and operational requirements | Trip GPS points retained 12 months; PII retained per policy |
+| Feature flag | Remote configuration toggle controlling feature rollout | Supports staged rollouts, A B tests, and kill-switch behavior | Enable same-gender PIN verification for 10 percent of riders |
+| Staged rollout | Gradual release of app versions or features | Percentage or cohort-based; rollback plans defined | 5 percent rollout to Android production cohort A |
+| Incident | Unplanned interruption or degradation of service or a safety event | Tracked with severity level, response targets, and root cause analysis | Payout latency spike classified as Severity 2 |
+| SLO | Service Level Objective for reliability targets | Quantitative goals for availability, latency, or error rates | 99.95 percent weekly availability for Match API |
+| Conversion rate | Percentage of requests turning into completed trips | Measured across funnel stages: search, offer, accept, start, complete | Conversion improved from 41 percent to 46 percent post-heatmap tuning |
+| Churn | Rate at which riders or drivers stop using the service | Reported monthly or quarterly; segmented by cohort and region | Driver monthly churn at 8.2 percent, down from 9.1 percent |
+
+Technology and platform terms
+Client application
+The rider and driver mobile apps built with React Native, using native modules for maps, navigation, telephony masking, and payments where deeper integration is required. Supports offline resilience and accessibility options.
+
+API gateway
+The entry point for client requests to backend services. Implemented in Node.js and Express. Enforces authentication, authorization, rate limits, idempotency, and request validation. Routes traffic to microservices and applies version gating.
+
+Microservice
+A focused backend service responsible for a bounded context such as matching, pricing, trip lifecycle, payouts, notifications, or identity. Implemented in Node.js with Express and Mongoose. Communicates via REST and event streams. Each service has its own MongoDB collection space and schema management via Mongoose to ensure decoupling.
+
+Admin console
+A React web portal for operations and support. Provides RBAC-scoped tools for policy toggles, case management, payouts oversight, configuration management, and audit log reviews.
+
+WebSocket channel
+A real-time, bidirectional communication channel used for live location updates, trip state changes, and chat. Requires authentication and heartbeat checks. Falls back to polling when connectivity is poor.
+
+Event stream and topic
+Asynchronous messaging infrastructure for decoupled processing. Topics for trip events, payouts, notifications, and verification allow scalable processing and replay during recovery.
+
+Idempotency key
+A unique token attached to sensitive operations such as payout initiation to prevent duplicate processing in case of retries. Stored with a TTL and request fingerprint.
+
+Rate limiting and circuit breaker
+Protective patterns that guard against overload and cascading failures. Limits are tuned per endpoint and client type. Circuit breakers trip on sustained errors and allow fast recoveries and fail-safe user messaging.
+
+Cache and CDN
+Redis caches accelerate lookups for configuration, fares, and session state. A CDN accelerates content delivery for static assets and remote configuration payloads.
+
+Observability stack
+Metrics, logs, and traces captured via OpenTelemetry instrumentation, aggregated in Prometheus and OpenSearch, visualized in Grafana dashboards, and alerted via PagerDuty integrations linked to on-call rotations.
+
+Security and privacy principles
+Encryption at rest and in transit
+PII, payment tokens, and sensitive trip data are encrypted using platform-approved algorithms. TLS is enforced for all network paths. Disk-level and field-level protections exist for critical data in MongoDB Atlas with client-side encryption where applicable.
+
+Secrets management
+API keys, credentials, and signing materials are stored in a dedicated secrets manager with strict access controls and rotation policies.
+
+Least privilege and RBAC
+Roles grant only the access necessary to perform the job function. Elevated privileges require approval, have time limits, and are logged in audit records.
+
+Audit logging
+All administrative changes, security-sensitive events, and critical financial operations produce immutable audit logs. Logs are time-synchronized and retained per compliance policy. Retrieval is restricted and monitored.
+
+Data subject rights
+Users can request access, correction, or deletion of their personal data. The system exposes self-service flows for common requests and a back-office workflow for complex cases, with verification steps to prevent abuse.
+
+Pricing, payments, wallet, and ledger
+Base fare
+A fixed component covering initial pickup costs. Configurable per zone and vehicle type. Used in fare estimate and final calculation.
+
+Distance and time components
+Distance fare accumulates by meters or miles traveled. Time fare accumulates by minutes in transit and, optionally, waiting time after a grace period. These components are tuned to local traffic patterns and regulatory limits.
+
+Dynamic adjustment
+Configurable multiplier or additive component applying during peak periods or special events within regulatory ceilings. Transparency details are shown in the rider app and receipt.
+
+Tax and fees
+Government taxes and mandated fees added to the fare. Platform fee represents the platform’s commission and is applied to driver earnings statements. Cancellation and wait time fees apply where policy allows and are clearly disclosed.
+
+Tipping
+Optional rider gratuity added at completion or within a defined post-trip window. Tips pass through to drivers and are visible in the driver ledger and daily earnings summaries.
+
+Refund and adjustment
+A post-trip financial correction due to disputes, service failures, or promotions. Adjustments are recorded as distinct ledger entries with references to the original trip or payout.
+
+Ledger transaction types table
+
+| Entry Type | Direction | Typical Trigger | Affects Available Balance | Example Notes |
+| TRIP_EARNING | Credit | Completed trip net of platform fee | Yes | Adds to driver wallet |
+| TIP_CREDIT | Credit | Rider adds tip | Yes | May be delayed until card capture settles |
+| INCENTIVE_CREDIT | Credit | Promotion or bonus | Yes | Linked to incentive program rules |
+| ADJUSTMENT_CREDIT | Credit | Post-trip correction in favor of driver | Yes | Refund of incorrect penalty or fare component |
+| ADJUSTMENT_DEBIT | Debit | Post-trip correction against driver | Yes | Quality penalty, policy violation, or correction |
+| REFUND_DEBIT | Debit | Refund to rider | Yes | Driver wallet may be debited if refund reduces net earnings |
+| CHARGEBACK_DEBIT | Debit | Bank-initiated chargeback | Yes | Includes chargeback fee where applicable |
+| HOLD_PLACED | None reserve | Dispute opened or risk flagged | Reduces available | Funds earmarked; does not change total balance |
+| HOLD_RELEASED | None reserve | Dispute resolved in driver’s favor | Increases available | Reverses the hold |
+| PAYOUT | Debit | Withdrawal to external account | Yes | Creates payout record with reference and expected settlement ETA |
+| REVERSAL | Credit | Reversal of erroneous debit | Yes | Corrects an earlier mistake |
+
+Payout lifecycle vocabulary
+Daily withdrawal request
+A driver-initiated action to move available wallet funds to an external account. The system validates KYC status, risk flags, min max thresholds, and cutoffs before accepting the request.
+
+Cutoff time
+The time of day after which withdrawal requests settle next business day instead of same day. Cutoffs are adjusted for bank holidays and weekends per region.
+
+Instant payout fee
+An optional service enabling near real-time disbursement to supported rails for a transparent fee. Fees are displayed before confirmation and reflected in the ledger.
+
+Payout reference
+A unique identifier for the payout transaction used for reconciliation and customer support tracking. The reference appears in driver statements, push notifications, and finance reports.
+
+Reconciliation
+A daily automated process comparing internal ledger movements with payment gateway webhooks and bank statements. Discrepancies are placed into an exceptions queue for finance review.
+
+Risk, fraud, and safety
+Device fingerprint
+A unique identifier generated from device attributes, app instance identifiers, and OS signals. Used to detect duplicate accounts and suspicious behavior.
+
+Velocity check
+A rule that evaluates the number of sensitive actions over a time window. For example, multiple signups from the same device or multiple payout attempts within minutes.
+
+Geospatial anomaly
+A pattern where user location behaves atypically, such as teleporting across large distances in impossible timeframes or inconsistent GPS signals.
+
+Account takeover
+An unauthorized party gaining access to a legitimate account. Signals include password reset patterns, device changes, unusual geographies, and failed login bursts.
+
+Collusion ring
+A coordinated set of accounts acting to manipulate incentives, ratings, or payouts. Detection uses graph analysis of devices, payments, and co-travel patterns.
+
+Safety incident
+Any report or detection of behavior that compromises user safety or comfort. Severity is assigned based on risk to personal safety, and a response timeline is enforced.
+
+Risk flags and responses table
+
+| Flag | Trigger Example | Automated Response | Manual Follow-up |
+| MULTI_SIGNUP_SAME_DEVICE | 5 accounts created on one device in 24 hours | Block new signups; require enhanced verification | Fraud analyst review |
+| LOCATION_SPOOFING_SUSPECTED | GPS jumps inconsistent with road networks | Disable matching temporarily; request device diagnostics | Security audit of telemetry |
+| RAPID_PAYOUT_ATTEMPTS | 3 withdrawals within 10 minutes | Rate-limit payouts; notify driver of cool-down | Finance review of payout history |
+| EXCESSIVE_CANCELLATIONS | Driver cancels 6 of last 10 offers | Lower ranking in candidate pool; educational prompt | Operations coaching |
+| SAFETY_REPORT_SEV1 | Harassment or threat reported | Immediate account pause; safety escalation | Full investigation and decision |
+
+Communications and notification vocabulary
+Masked calling
+Call routing through a proxy number that expires post-trip, preventing disclosure of real phone numbers. Telephony providers supply anonymized numbers and event hooks for call duration metrics.
+
+In-app chat
+Secure messaging channel between rider and driver. Content moderation filters for profanity and harassment signals. Session expires after trip completion and is redacted based on data retention rules.
+
+Push notification
+A real-time alert delivered to the user’s device for trip status, payout updates, and safety communications. Must comply with OS-level notification permissions and user preferences.
+
+System announcement
+A broadcast message informing users of policy updates, operating changes, or maintenance windows. Requires localization and compliance approval when policy-related.
+
+Vendor and third-party integrations
+Payment gateway
+A service facilitating payment authorizations, captures, and payouts. Provides webhooks for reconciliation and supports idempotent requests to avoid duplicate transfers.
+
+Identity verification provider
+A service for document checks, liveness detection, and AML screening. Provides risk scores and evidence artifacts for manual review.
+
+Maps and geocoding provider
+A platform delivering map tiles, geocoding, routing, and traffic data. Integrates into the rider and driver apps and the dispatch logic.
+
+SMS, email, and voice providers
+Communication services used for OTPs, receipts, and masked calling. Each provider has SLAs and escalation paths documented in the vendor runbooks.
+
+Localization and accessibility vocabulary
+Locale and timezone
+Locale determines language, number and date formats, and regional display conventions. Timezone ensures that cutoffs, ETAs, and receipt timestamps reflect local context while internal logs remain in UTC.
+
+Accessibility features
+Screen reader labels, high-contrast modes, large text, and reduced motion settings in the rider and driver apps. Critical actions like SOS and trip PIN are optimized for accessibility and are usable under low-connectivity conditions.
+
+Low-connectivity resilience
+App behavior that maintains core functionality during intermittent network access. Cached maps for last-known areas, queued actions for short outages, and eventual synchronization of trip state protect user experience.
+
+Glossary change management and versioning
+The glossary is versioned alongside major BRD releases and change control logs. Proposed additions or edits must provide the new term, rationale, impacted systems, and cross-references. Approval requires sign-off from Product, Legal, and Security for terms touching safety, privacy, or financial flows. Deprecated terms remain for one release cycle with a pointer to the preferred term.
+
+Index of related terms for quick navigation
+Same-gender matching maps to eligibility, verified gender, reassignment, and safety cancellation logic. KYC maps to payout eligibility, AML, PEP screening, holds, and settlement. Trip lifecycle maps to state codes, wait time, grace period, and PIN start. Pricing maps to fare components, dynamic adjustments, taxes, and platform fee. Wallet maps to ledger, payout, hold, and reconciliation. Risk maps to device fingerprint, velocity checks, geospatial anomalies, and safety incident. Communications map to masked calling, in-app chat, push notification, and system announcement. Reliability maps to SLO, SLI, SLA, incident, runbook, and error budget.

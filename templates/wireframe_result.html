@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generated Wireframe - GT DOC</title>
+<style>
+    body { font-family: 'Segoe UI', sans-serif; margin:0; padding:0; background: linear-gradient(135deg,#77C9D4,#3cceaa); }
+    .header { background: rgba(255,255,255,0.1); padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.2); }
+    .logo { color:white; font-size:1.5rem; font-weight:bold; }
+    .nav-links a { color:white; text-decoration:none; margin-left:1rem; padding:0.3rem 0.7rem; border-radius:5px; }
+    .container { padding:2rem; display:flex; justify-content:center; }
+    .result-container { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius:15px; padding:2rem; max-width:1600px; width:100%; }
+    .wireframe-container { overflow:auto; background:rgba(255,255,255,0.95); border-radius:15px; padding:1rem; display:flex; flex-wrap:wrap; gap:20px; justify-content:center; align-items:flex-start; width: fit-content; margin: 0 auto; }
+    .wireframe-container img { max-width:300px; height:auto; border:1px solid #ccc; border-radius:8px; }
+    .wireframe-label { color:#333; text-align:center; font-weight:bold; margin-top:5px; }
+    .btn-group { display:flex; gap:1rem; justify-content:center; margin-top:2rem; flex-wrap:wrap; }
+    .btn { background: linear-gradient(45deg,#3cceaa,#2bb8a3); color:white; font-weight:700; padding:0.8rem 1.5rem; border:none; border-radius:12px; cursor:pointer; text-decoration:none; }
+    .btn-secondary { background: linear-gradient(45deg,#ff6b6b,#ff4757); }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🤖 GT DOC</div>
+    <div class="nav-links">
+        <a href="/">🏠 Home</a>
+        <a href="/generate_document">📄 Documents</a>
+        <a href="/generate_flowchart">📊 Flowcharts</a>
+        <a href="/generate_wireframe">🎨 Wireframes</a>
+        <a href="/logout">🚪 Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="result-container">
+        <h2>🎨 Generated Wireframe</h2>
+        <div class="wireframe-container" id="wireframe-canvas">
+            Loading wireframes...
+        </div>
+
+        <div class="btn-group">
+            <button onclick="downloadWireframeAsPng()" class="btn" disabled>⏳ Loading...</button>
+            <button onclick="downloadWireframeAsJSON()" class="btn">📄 Download JSON</button>
+            <a href="/generate_wireframe" class="btn btn-secondary">🔄 Generate Another</a>
+            <a href="/" class="btn">🏠 Back to Home</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+let wireframeData = null;
+
+function initializeWireframe() {
+    const container = document.getElementById('wireframe-canvas');
+    const paths = {{ paths|safe }};
+    const nodes = {{ nodes|safe }};
+
+    if(!paths || !paths.length){
+        container.innerHTML = '<p style="color:red;">No wireframes found.</p>';
+        return;
+    }
+
+    wireframeData = {paths, nodes};
+    container.innerHTML = '';
+
+    paths.forEach((path, idx)=>{
+        const wrapper = document.createElement('div');
+        wrapper.style.textAlign='center';
+        const img = document.createElement('img');
+        img.src = path;
+        const label = document.createElement('div');
+        label.className='wireframe-label';
+        label.textContent = nodes[idx];
+        wrapper.appendChild(img);
+        wrapper.appendChild(label);
+        container.appendChild(wrapper);
+    });
+
+    // enable download button
+    const btn = document.querySelector('button[onclick="downloadWireframeAsPng()"]');
+    btn.disabled=false;
+    btn.textContent='📥 Download PNG';
+
+    // Add beforeunload listener for cleanup
+    window.addEventListener('beforeunload', deleteOnUnload);
+}
+
+function deleteOnUnload() {
+    if (wireframeData && wireframeData.paths) {
+        navigator.sendBeacon('/delete_wireframe', new Blob([JSON.stringify(wireframeData.paths)], {type: 'application/json'}));
+    }
+}
+
+async function downloadWireframeAsPng() {
+    try {
+        console.log('Starting download process...');
+        const btn = document.querySelector('button[onclick*="downloadWireframeAsPng"]');
+        const originalText = btn.textContent;
+        btn.textContent = '⏳ Capturing...';
+        btn.disabled = true;
+
+        const container = document.querySelector('.wireframe-container');
+        if (!container) {
+            alert("Container not found. Please wait a moment and try again.");
+            btn.textContent = originalText;
+            btn.disabled = false;
+            return;
+        }
+
+        console.log('Container found, processing...');
+        
+        btn.textContent = '⏳ Converting...';
+        
+        html2canvas(container, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            width: container.scrollWidth,
+            height: container.scrollHeight
+        }).then(function(canvas) {
+            const ctx = canvas.getContext('2d');
+            
+            const logoImg = new Image();
+            logoImg.crossOrigin = 'anonymous';
+            logoImg.onload = function() {
+                const logoWidth = canvas.width * 0.25;
+                const logoHeight = (logoWidth * logoImg.height) / logoImg.width;
+
+                // ✅ exact center placement (watermark)
+                const logoX = (canvas.width / 2 - logoWidth / 2);
+                const logoY = (canvas.height / 2 - logoHeight / 2);
+
+                // Add semi-transparent overlay
+                ctx.save();
+                ctx.globalAlpha = 0.1;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.restore();
+                
+                // Draw watermark (center)
+                ctx.save();
+                ctx.globalAlpha = 0.25;
+                ctx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+                ctx.restore();
+
+                // Download PNG
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png', 0.9);
+                a.download = '{{ filename|default("wireframe") }}.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                console.log('Download completed successfully!');
+                btn.textContent = originalText;
+                btn.disabled = false;
+            };
+            
+            logoImg.onerror = function() {
+                console.error('Failed to load logo');
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = '{{ filename|default("wireframe") }}.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                btn.textContent = originalText;
+                btn.disabled = false;
+            };
+            
+            logoImg.src = '/static/images/logo.png';
+            
+        }).catch(function(error) {
+            console.error('Download failed:', error);
+            alert('Error downloading the diagram. Please try again.');
+            btn.textContent = originalText;
+            btn.disabled = false;
+        });
+        
+    } catch (error) {
+        console.error('Download error:', error);
+        alert('Error downloading the diagram: ' + error.message);
+        const btn = document.querySelector('button[onclick*="downloadWireframeAsPng"]');
+        btn.textContent = '📥 Download PNG';
+        btn.disabled = false;
+    }
+}
+
+function downloadWireframeAsJSON(){
+    if(!wireframeData) return alert('No wireframe data');
+    const blob = new Blob([JSON.stringify(wireframeData,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url;
+    a.download='{{ filename|default("wireframe") }}.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+document.addEventListener('DOMContentLoaded',initializeWireframe);
+</script>
+</body>
+</html>

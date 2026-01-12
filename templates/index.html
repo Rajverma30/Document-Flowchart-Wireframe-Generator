@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GT DOC - Document Generator & Wireframe Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #2BAAD8 0%, #213C67 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        
+        .welcome-section h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .welcome-section p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .feature-card::before {
+            content: 'GT DOC';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 3rem;
+            font-weight: bold;
+            color: rgba(60, 206, 170, 0.1);
+            z-index: 0;
+            pointer-events: none;
+            font-family: 'Arial', sans-serif;
+            letter-spacing: 6px;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .feature-card h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #2BAAD8, #213C67);
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .wireframe-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .wireframe-section h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .wireframe-form {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .wireframe-form input {
+            padding: 0.8rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            min-width: 300px;
+            font-size: 1rem;
+        }
+        
+        .wireframe-form button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(45deg, #3FD5C9, #ffffff);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .wireframe-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        #wireframe-result {
+            margin-top: 2rem;
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 400px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo"><img src="static/images/logo.png" alt="GT DOC Logo" /> GT DOC</div>
+        <div class="nav-links">
+            <span style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px; font-weight: bold;">
+                💳 Credits: {{ session.get('user_credits', 0) }}
+            </span>
+            <a href="/generate_document">📄 Documents</a>
+            <a href="/generate_flowchart">📊 Flowcharts</a>
+            <a href="/generate_wireframe">🎨 Wireframes</a>
+            <a href="{{ url_for('user_profile') }}" style="background: linear-gradient(45deg, #17a2b8, #138496);">👤 Profile</a>
+            {% if session.get('user_credits', 0) < 50 %}
+            <a href="{{ url_for('request_credits') }}" style="background: linear-gradient(45deg, #ffc107, #ff8c00); color: #000;">💳 Request Credits</a>
+            {% endif %}
+            <a href="/logout">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Welcome to GT DOC</h1>
+            <p>Your intelligent assistant for document generation, flowcharts, and wireframe creation</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>📄 Document Generation</h3>
+                <p>Generate professional documents like BRD, FRD, SRS, and more using AI-powered templates and intelligent content creation.</p>
+                <a href="/generate_document" class="btn">Create Document</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📊 Flowchart Creator</h3>
+                <p>Design beautiful flowcharts and process diagrams with our intuitive drag-and-drop interface and smart layout algorithms.</p>
+                <a href="/generate_flowchart" class="btn">Create Flowchart</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🎨 Smart Wireframes</h3>
+                <p>Generate realistic wireframes for websites and apps. Just describe what you want and get professional layouts instantly.</p>
+                <a href="/generate_wireframe" class="btn">Create Wireframe</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Clean homepage - no inline wireframe generator
+    </script>
+</body>
+</html>

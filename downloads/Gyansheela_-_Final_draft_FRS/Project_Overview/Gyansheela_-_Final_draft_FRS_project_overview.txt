@@ -1,0 +1,95 @@
+1. Introduction
+
+1.1 Purpose
+The purpose of this Functional Requirements Specification (FRS) is to define, in precise and testable terms, the functional behavior of the Gyansheela web-based Customer Relationship Management (CRM) system for real estate operations. This document translates stakeholder goals into actionable requirements that guide design, development, quality assurance, user acceptance testing, and deployment. It ensures a shared understanding among all parties regarding what the system will do, how it will behave under normal and exceptional conditions, and which constraints and assumptions shape its implementation.
+
+This FRS is focused on business-critical workflows in the real estate domain—project setup, unit inventory lifecycle, client bookings (including photo/signature capture), payment scheduling and ledger maintenance, fee/penalty handling, reporting, role-based access control, activity logging, and communications with third-party services. It captures both the baseline scope and the Version 1.1 deltas driven by stakeholder feedback, closing functionality gaps and refining usability at the points where users interact most—inventory discovery, booking confirmation, and financial reporting.
+
+The document also aligns system behavior with auditability, security, and compliance expectations by detailing editor-specific activity logs, granular permissions, and data capture requirements. It is intended to be implementation-agnostic at the functional level while remaining specific enough to support estimation, architecture, and test case design.
+
+1.2 Scope
+In-Scope Functional Domains
+- Project and Unit Type Management: Create and manage projects, define unit types and attributes, maintain master data required to publish and transact units.
+- Inventory Management: Centralized, authoritative view of unit availability and status transitions (e.g., Available, Blocked, Booked, Cancelled, Allotted), with enhanced filters and search.
+- Booking and Client Onboarding: End-to-end booking workflow including applicant/co-applicant details, broker association, photo/signature capture, cancellation and associated penalties.
+- Payments and Ledgers: Demand schedule configuration, receipt posting, optional late fee calculation, adjustments/reversals, and per-customer/account ledger views.
+- Reporting: Operational, financial, and booked-unit reporting with specific report types introduced in Version 1.1 to meet stakeholder needs.
+- User & Access Management: Role-based permissions, profiles, and controlled access to functions and data across admin staff and brokers.
+- Activity Logging: Editor-specific, immutable logs of critical operations for traceability and audit.
+- Third-Party Communications: Integration with external services/APIs for notifications and documentation exchange (e.g., email/SMS gateways, digital document services).
+
+Out of Scope (for this version)
+- Full-fledged broker portal or mobile application for external parties.
+- Complex marketing automation (campaign orchestration beyond basic notifications).
+- Advanced analytics/BI beyond the reports enumerated in this FRS.
+- In-depth accounting general ledger integration with ERP systems (export interfaces may be considered as enhancements).
+- On-premises deployment hardening (focus is on web-based deployment with standard best practices).
+
+Version 1.1 Enhancements (Delta over Baseline)
+- CRUD for Unit Types: Add, read, update, delete operations for defining and maintaining unit type masters across projects.
+- Enhanced Inventory Filters: Multi-criteria search and filtering (by status, type, floor, price range, facing, size) to accelerate discovery and reduce data entry errors.
+- Enhanced Booking Filters: Faster retrieval and management of bookings by date, status, broker, project, and applicant attributes.
+- Photo/Signature Capture: Capture and store applicant/co-applicant photographs and digital signatures as part of the booking process.
+- Specific Report Types: Additional operational and financial reports aligned to stakeholder feedback for reconciliation, audit, and decision-making.
+
+Business Problems and CRM Capabilities
++-------------------------------------------+---------------------------------------------------------------+
+| Business Problem                           | CRM Capability                                                |
++-------------------------------------------+---------------------------------------------------------------+
+| Fragmented project/unit data               | Central project, unit type, and inventory master data        |
+| Inaccurate availability visibility         | Real-time inventory statuses and filters                      |
+| Manual, error-prone booking capture        | Guided booking with validations and media capture             |
+| Payment tracking and late fee ambiguity    | Demand schedules, receipts, late fee logic, and ledgers       |
+| Limited auditability                       | Editor-specific activity logs with timestamps and context     |
+| Disconnected communications                | API-driven notifications and document exchange                |
+| Reporting gaps for finance/ops             | Purpose-built financial and operational reports               |
++-------------------------------------------+---------------------------------------------------------------+
+
+Version 1.1 Feedback-to-Feature Mapping
++--------------------------------------+-----------------------------------------------+-----------------------------+
+| Feedback Theme                       | Enhancement Introduced                         | Value Delivered             |
++--------------------------------------+-----------------------------------------------+-----------------------------+
+| Missing unit type maintenance        | Unit Type CRUD                                 | Master data ownership       |
+| Slow inventory discovery             | Advanced inventory filters                      | Faster, accurate selection  |
+| Booking retrieval inefficiency       | Booking filters                                 | Operational speed           |
+| KYC/compliance capture gap           | Photo/signature capture                         | Compliance/audit readiness  |
+| Report specificity and coverage      | New report types                                | Financial clarity           |
++--------------------------------------+-----------------------------------------------+-----------------------------+
+
+Assumptions and Constraints
+- The CRM is web-based and accessible over standard browsers with authenticated, role-based access.
+- Media capture (photo/signature) leverages device cameras or connected peripherals and stores artifacts securely.
+- Third-party communication relies on vetted API providers; fallback behavior is defined for transient failures.
+- Late fee rules are configurable within defined parameters; complex compounding beyond scope is deferred.
+- Performance targets are sized for typical SMB real estate operations; stress scenarios will be validated during UAT.
+
+1.3 Audience
+Primary Users and Responsibilities
+- Project Stakeholders (Gyansheela Developers Ltd. Admin Team): Own requirements, validate releases, govern data quality, and approve changes to demand schedules, fees, and reporting formats.
+- Development Team: Implement functional requirements, integrations, and data models; ensure scalability, security, and maintainability; deliver Version 1.1 deltas per this FRS.
+- Quality Assurance Team: Define test strategy, author test cases linked to requirements, validate functional and non-functional acceptance criteria, and manage defect triage.
+- End Users (Administrators, Support Staff, Brokers): Operate daily workflows—project setup, inventory updates, bookings, payments, and reporting—within the permitted roles.
+
+RACI Overview
++---------------------------+--------+--------+--------+--------+
+| Activity                  | R      | A      | C      | I      |
++---------------------------+--------+--------+--------+--------+
+| Requirements sign-off     | Admin  | Admin  | Dev/QA | Stakeh |
+| Solution design           | Dev    | Dev    | Admin  | QA     |
+| Implementation            | Dev    | Dev    | Admin  | QA     |
+| Testing/UAT               | QA     | Admin  | Dev    | Stakeh |
+| Deployment                | Dev    | Admin  | QA     | Users  |
+| Change control            | Admin  | Admin  | Dev/QA | Users  |
++---------------------------+--------+--------+--------+--------+
+
+Examples (Illustrative Scenarios)
+- Example: Booking with Photo/Signature Capture
+  A walk-in client selects a 2BHK unit in Project A. The admin searches inventory using filters (Project A, 2BHK, 900–1100 sq.ft., Available). After collecting applicant/co-applicant details, the system activates the device camera for photo capture and a signature pad for digital signatures. On confirmation, the booking record is created, artifacts are stored, an activity log entry captures the editor, timestamp, and unit details, and a confirmation notification is sent via the configured API.
+
+- Example: Late Fee Application on Overdue Demand
+  A demand for INR 200,000 due on 10 Aug remains unpaid by 20 Aug. The late fee rule (simple interest at 18% per annum, daily) computes the fee for 10 days: 200,000 x 0.18 / 365 x 10 = INR 986. The ledger reflects the overdue principal and accrued late fee. When a partial payment is posted, the system allocates funds to late fees first (if configured), then to principal, and updates the outstanding balance and next demand.
+
+- Example: Role-Based Access for Brokers vs Admin
+  A broker can view available units, initiate a booking pre-registration, and submit applicant details but cannot finalize the booking or configure demand schedules. An admin can finalize bookings, override fees (within policy), post payments, and access financial reports. Activity logs store all critical actions with the editor identity for audit.
+
+This Section 1 sets the foundation for detailed functional requirements that follow, ensuring that subsequent sections (e.g., module-specific features, data models, validations, and reporting definitions) are anchored to the business objectives, scope boundaries, and stakeholder needs outlined here.

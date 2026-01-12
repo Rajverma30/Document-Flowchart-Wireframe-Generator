@@ -1,0 +1,115 @@
+flowchart TD
+  A([Start])
+  B{Proceed with document lifecycle?}
+  C{Proceed with platform operations?}
+  Z([End])
+
+  A --> B
+  B -- Yes --> D[Create draft FRS via discovery workshops and interviews]
+  B -- No --> C
+
+  D --> E[Record and maintain metadata]
+  E --> F[Apply confidentiality controls]
+  F --> G{Ready for Review?}
+  G -- Yes --> I[Circulate for stakeholder review]
+  G -- No --> H[Iterate draft content] --> G
+
+  I --> J{Completeness validated by impacted teams?}
+  J -- Yes --> L[Baseline approval by executive sponsor and product owner]
+  J -- No --> K[Address review feedback] --> I
+
+  L --> M[Archive baseline with immutable identifier]
+  M --> N[Distribute baseline to distribution list]
+  N --> O{Change requested?}
+  O -- Yes --> P[Record change request with unique ID]
+  O -- No --> C
+  P --> Q[Perform impact analysis]
+  Q --> R{Change approved?}
+  R -- Yes --> S{Major change?}
+  R -- No --> W[Record decision and close request] --> O
+  S -- Yes --> T[Increment major version] --> V[Update baseline and archive superseded version] --> O
+  S -- No --> U[Increment minor version] --> V --> O
+
+  C -- Yes --> X[Authenticated access to web application]
+  C -- No --> Z
+
+  X --> Y{Access via mobile app?}
+  Y -- Yes --> AA[Not supported use responsive web] --> X
+  Y -- No --> AB{User role authorized?}
+  AB -- Yes --> DA{Access broker portal?}
+  AB -- No --> AC[Deny access and log attempt] --> Z
+
+  DA -- Yes --> DB[Not in scope this version capture broker associations only] --> AD[Select functional domain]
+  DA -- No --> AD
+
+  %% Functional domain branching
+  AD --> AE{Manage master data?}
+  AE -- Yes --> AF[Maintain projects and unit type catalogs] --> AG{Attributes complete and valid?}
+  AG -- Yes --> AI[Save master data] --> AD
+  AG -- No --> AH[Prompt corrections] --> AF
+  AE -- No --> AJ{Manage inventory?}
+
+  %% Inventory management with state transitions
+  AJ -- Yes --> AK[View real time centralized inventory] --> AL{Set Available?}
+  AL -- Yes --> AM[Mark unit Available] --> AD
+  AL -- No --> AN{Set Blocked?}
+  AN -- Yes --> AO[Mark unit Blocked] --> AD
+  AN -- No --> AP{Set Booked?}
+  AP -- Yes --> AQ[Mark unit Booked] --> AD
+  AP -- No --> AR{Set Cancelled?}
+  AR -- Yes --> AS[Mark unit Cancelled] --> AD
+  AR -- No --> AT{Set Allotted?}
+  AT -- Yes --> AU[Mark unit Allotted] --> AD
+  AT -- No --> AD
+  AJ -- No --> AV{Initiate booking?}
+
+  %% Booking workflow
+  AV -- Yes --> AW[Capture applicant details] --> AX{Co-applicant present?}
+  AX -- Yes --> AY[Capture co-applicant details] --> AZ[Capture photo]
+  AX -- No --> AZ
+  AZ --> BA[Capture signature] --> BB{Document service integration allowed?}
+  BB -- Yes --> BC[Store artifacts via document service] --> BE[Create demand schedule tied to milestones and time plans]
+  BB -- No --> BD[Block and log document service usage] --> BE
+  BE --> BF{Adjustment needed?}
+  BF -- Yes --> BG[Adjust demand schedule] --> BH[Confirm booking and set unit to Booked]
+  BF -- No --> BH
+  BH --> CB{Send notifications?}
+  AV -- No --> BI{Process receipt?}
+
+  %% Receipt processing
+  BI -- Yes --> BJ[Allocate receipt to fees first] --> BK{Late payment?}
+  BK -- Yes --> BL[Calculate late fee using rules] --> BM[Apply late fee to allocation] --> BN[Post receipt and update balances] --> BO[Send confirmation notification] --> CB
+  BK -- No --> BN --> BO --> CB
+  BI -- No --> BP{Generate reports or exports?}
+
+  %% Reporting and exports
+  BP -- Yes --> BQ[Generate operational and financial reports per templates] --> BR{Advanced analytics requested?}
+  BR -- Yes --> BS[Defer and inform user] --> AD
+  BR -- No --> BT{Direct GL posting requested?}
+  BT -- Yes --> BU[Deny direct posting and provide export file only] --> BV[Deliver report or export] --> AD
+  BT -- No --> BV --> AD
+  BP -- No --> BW{Administer roles and permissions?}
+
+  %% Administration
+  BW -- Yes --> BX[Manage roles and permissions] --> BY[Configure access controls] --> BZ[Log activities] --> CA[Enforce export guards] --> AD
+  BW -- No --> CB
+
+  %% Notifications with controlled integration, channel selection, tracking, and retry
+  CB -- Yes --> CC[Prepare notification content] --> DC{Advanced marketing automation requested?}
+  CB -- No --> AD
+  DC -- Yes --> DD[Not supported basic templates only] --> CD{Controlled integration allowed?}
+  DC -- No --> CD{Controlled integration allowed?}
+  CD -- Yes --> CF{Email channel?}
+  CD -- No --> CE[Block and log integration attempt] --> AD
+  CF -- Yes --> CG[Send Email] --> CH[Track delivery status] --> CI{Delivery succeeded?}
+  CF -- No --> CN{SMS channel?}
+  CI -- Yes --> CJ[Log success] --> AD
+  CI -- No --> CK[Retry per strategy] --> CL{Retry available?}
+  CL -- Yes --> CM[Retry dispatch] --> CH
+  CL -- No --> CQ[Log failure and alert] --> AD
+  CN -- Yes --> CO[Send SMS] --> CH
+  CN -- No --> CP[Abort notification] --> AD
+
+  %% Terminal
+  AD --> C
+  O --> C

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generate Wireframe</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #2BAAD8 0%, #213C67 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .logo {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .container {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    .form-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      max-width: 500px;
+      width: 100%;
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: fadeIn 0.6s ease-out;
+      position: relative;
+    }
+    
+    .form-container::before {
+      content: 'GT DOC';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      font-size: 3rem;
+      font-weight: bold;
+      color: rgba(60, 206, 170, 0.1);
+      z-index: 0;
+      pointer-events: none;
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 6px;
+    }
+    
+    h2 {
+      color: white;
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      text-align: left;
+      color: white;
+      font-size: 1rem;
+    }
+    
+    input[type="text"], textarea, input[type="file"], select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      box-sizing: border-box;
+      transition: all 0.3s;
+    }
+    
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: #3cceaa;
+      box-shadow: 0 0 8px rgba(60, 206, 170, 0.5);
+      outline: none;
+      background: white;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    
+    input[type="submit"] {
+      background: linear-gradient(45deg, #2BAAD8, #213C67);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1rem 0;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(60, 206, 170, 0.4);
+    }
+    
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(60, 206, 170, 0.6);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-direction: column;
+    }
+    
+    .button-group input[type="submit"] {
+      margin-bottom: 0.5rem;
+    }
+    
+    
+    .generate-btn {
+      background: linear-gradient(45deg, #3cceaa, #2bb8a3);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1rem 0;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(60, 206, 170, 0.4);
+      margin-bottom: 0.5rem;
+    }
+    
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(60, 206, 170, 0.6);
+    }
+    
+    .generate-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .loader {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #3cceaa;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .button-with-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .or-divider {
+      margin: 1.5rem 0;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      text-align: center;
+      position: relative;
+      font-weight: 500;
+    }
+    
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .or-divider::before {
+      left: 0;
+    }
+    
+    .or-divider::after {
+      right: 0;
+    }
+    
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🤖 GT DOC</div>
+    <div class="nav-links">
+      <span style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px; font-weight: bold;">
+        💳 Credits: {{ session.get('user_credits', 0) }}
+      </span>
+      <a href="/">🏠 Home</a>
+      <a href="/generate_document">📄 Documents</a>
+      <a href="/generate_flowchart">📊 Flowcharts</a>
+      <a href="/logout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="form-container">
+      <h2>🎨 Generate Website Wireframe</h2>
+      {% if error %}
+      <div style="background: #ff6b6b; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;">
+        {{ error }}
+      </div>
+      {% endif %}
+      <p style="color: rgba(255, 255, 255, 0.8); text-align: center; margin-bottom: 2rem;">
+        Enter a website name, or pick a saved flowchart to generate per-node wireframes.
+      </p>
+      <div>
+        <label for="title">Website Name:</label>
+        <input type="text" id="title" name="title" placeholder="e.g., Amazon, Netflix, Facebook, Google" required />
+
+        <label for="description">Additional Details (Optional):</label>
+        <textarea id="description" name="description" rows="3" placeholder="Describe what type of website you want (e.g., e-commerce, social media, news, etc.)"></textarea>
+
+        <div class="button-group">
+          <button type="button" id="generateWebsiteBtn" onclick="generateWebsiteWireframes()" class="generate-btn">
+            <span id="websiteBtnText">🎨 Generate Website Wireframes</span>
+            <span id="websiteLoader" class="loader" style="display:none;"></span>
+          </button>
+        </div>
+
+        <div class="or-divider">— or —</div>
+
+        <label for="base_flowchart">Use Available Flowchart:</label>
+        <select id="base_flowchart" name="base_flowchart_id" style="width: 100%; padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.9); margin-bottom: 1rem;">
+          <option value="">Select a saved flowchart</option>
+        </select>
+        <button type="button" id="generateFlowchartBtn" class="generate-btn" onclick="generateFromSavedFlowchart()">
+          <span id="flowchartBtnText">🧩 Generate Node Wireframes from Flowchart</span>
+          <span id="flowchartLoader" class="loader" style="display:none;"></span>
+        </button>
+
+        <div class="or-divider">— or —</div>
+
+        <label for="flowchart_file">Upload Flowchart Description (.txt, .doc, .docx, .pdf):</label>
+        <input type="file" id="flowchart_file" accept=".txt,.doc,.docx,.pdf" />
+        <button type="button" id="generateUploadBtn" class="generate-btn" onclick="generateFromUpload()">
+          <span id="uploadBtnText">📁 Generate from Upload</span>
+          <span id="uploadLoader" class="loader" style="display:none;"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function generateWebsiteWireframes() {
+      const titleInput = document.getElementById('title');
+      const descriptionInput = document.getElementById('description');
+      const generateBtn = document.getElementById('generateWebsiteBtn');
+      const btnText = document.getElementById('websiteBtnText');
+      const loader = document.getElementById('websiteLoader');
+      
+      const title = titleInput.value.trim();
+      const description = descriptionInput.value.trim();
+      
+      if (!title) {
+        alert('Please enter a website name!');
+        return;
+      }
+      
+      // Disable button and show loading
+      generateBtn.disabled = true;
+      if (btnText) btnText.textContent = 'Generating Wireframes...';
+      if (loader) loader.style.display = 'inline-block';
+      
+      try {
+        console.log(`[🚀] Starting wireframe generation for: ${title}`);
+        
+        const response = await fetch("/generate_website_wireframes", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            title: title,
+            description: description
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+        
+        // Get the HTML response and render it
+        const html = await response.text();
+        document.open();
+        document.write(html);
+        document.close();
+        
+      } catch (error) {
+        console.error('[❌] Error generating wireframes:', error);
+        alert('Error generating wireframes: ' + error.message);
+        
+        // Re-enable button
+        generateBtn.disabled = false;
+        if (btnText) btnText.textContent = '🎨 Generate Website Wireframes';
+        if (loader) loader.style.display = 'none';
+      }
+    }
+    
+    // Random generation removed for cleaner UI
+
+    async function loadAvailableFlowcharts() {
+      try {
+        const res = await fetch('/api/available_flowcharts');
+        if (!res.ok) return;
+        const items = await res.json();
+        const sel = document.getElementById('base_flowchart');
+        sel.innerHTML = '<option value="">Select a saved flowchart</option>';
+        (items || []).forEach(fc => {
+          const opt = document.createElement('option');
+          opt.value = fc.id;
+          opt.dataset.title = fc.title; // Store title for extraction
+          const when = new Date(fc.created_at).toLocaleString();
+          opt.textContent = `${fc.title} (${when})`;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        console.warn('Failed to load flowcharts', e);
+      }
+    }
+
+    async function generateFromSavedFlowchart() {
+      const select = document.getElementById('base_flowchart');
+      const id = select.value;
+      const description = document.getElementById('description').value.trim();
+      const generateBtn = document.getElementById('generateFlowchartBtn');
+      const btnText = document.getElementById('flowchartBtnText');
+      const loader = document.getElementById('flowchartLoader');
+      
+      if (!id) {
+        alert('Please select a saved flowchart first.');
+        return;
+      }
+      
+      // Disable button and show loading
+      generateBtn.disabled = true;
+      if (btnText) btnText.textContent = 'Generating Wireframes...';
+      if (loader) loader.style.display = 'inline-block';
+      
+      try {
+        // Fetch flowchart content by ID (assuming /api/flowcharts/{id} returns {content: "...", ...})
+        const fcRes = await fetch(`/api/flowcharts/${id}`);
+        if (!fcRes.ok) {
+          throw new Error('Failed to fetch flowchart content');
+        }
+        const fcData = await fcRes.json();
+        const flowchart_text = fcData.content || fcData.text || '';
+        if (!flowchart_text.trim()) {
+          throw new Error('Flowchart content is empty');
+        }
+
+        // Extract title from dataset
+        const selectedOption = select.options[select.selectedIndex];
+        const title = selectedOption.dataset.title || 'Untitled Flowchart';
+
+        console.log(`[🚀] Starting wireframe generation from flowchart: ${title}`);
+        
+        const response = await fetch("/generate_wireframes_from_flowchart", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            flowchart_text: flowchart_text,
+            title: title, // Optional, server extracts anyway
+            description: description
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+        
+        // Get the HTML response and render it
+        const html = await response.text();
+        document.open();
+        document.write(html);
+        document.close();
+        
+      } catch (error) {
+        console.error('[❌] Error generating wireframes from flowchart:', error);
+        alert('Error generating wireframes from flowchart: ' + error.message);
+        
+        // Re-enable button
+        generateBtn.disabled = false;
+        if (btnText) btnText.textContent = '🧩 Generate Node Wireframes from Flowchart';
+        if (loader) loader.style.display = 'none';
+      }
+    }
+
+    async function generateFromUpload() {
+      const fileInput = document.getElementById('flowchart_file');
+      const file = fileInput.files[0];
+      const description = document.getElementById('description').value.trim();
+      const generateBtn = document.getElementById('generateUploadBtn');
+      const btnText = document.getElementById('uploadBtnText');
+      const loader = document.getElementById('uploadLoader');
+      
+      if (!file) {
+        alert('Please select a flowchart file (.txt).');
+        return;
+      }
+      
+      // Disable button and show loading
+      generateBtn.disabled = true;
+      if (btnText) btnText.textContent = 'Generating Wireframes...';
+      if (loader) loader.style.display = 'inline-block';
+      
+      try {
+        const flowchart_text = await file.text();
+        if (!flowchart_text.trim()) {
+          throw new Error('Uploaded file is empty');
+        }
+
+        const title = document.getElementById('title').value.trim() || 'Flowchart from Upload';
+
+        console.log(`[🚀] Starting wireframe generation from uploaded flowchart`);
+        
+        const response = await fetch("/generate_wireframes_from_flowchart", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            flowchart_text: flowchart_text,
+            title: title, // Optional
+            description: description
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+        
+        // Get the HTML response and render it
+        const html = await response.text();
+        document.open();
+        document.write(html);
+        document.close();
+        
+      } catch (error) {
+        console.error('[❌] Error generating wireframes from upload:', error);
+        alert('Error generating wireframes from upload: ' + error.message);
+        
+        // Re-enable button
+        generateBtn.disabled = false;
+        if (btnText) btnText.textContent = '📁 Generate from Upload';
+        if (loader) loader.style.display = 'none';
+      }
+    }
+
+    // Load on page ready
+    loadAvailableFlowcharts();
+  </script>
+</body>
+</html>

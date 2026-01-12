@@ -1,0 +1,576 @@
+Document Title: document (1) BRD
+
+1. Project Overview
+This project is called Rapido SafeMatch. It is a ride service where the rider and driver are matched by the same gender. The aim is simple: give safer and more comfortable rides, and help drivers get their money daily.
+
+The service has three parts: Customer App (for riders), Driver App (for drivers), and Admin Panel (for your team). Each part covers the full journey from signup to support. Drivers can take out earnings every day, which helps with fuel and daily needs.
+
+SafeMatch focuses on trust, comfort, and quick service. It keeps personal numbers private, supports simple payments, and shows clear ride details. It also follows basic rules like ID checks for drivers, without going into heavy policy or technical design.
+
+Who will use it:
+- Riders who want safe and comfortable rides, especially late evenings or new areas.
+- Drivers who want more trips and daily withdrawals.
+- Your team who needs to manage users, prices, and support.
+
+Simple summary table:
+| Area         | In Simple Words                                                     |
+|--------------|---------------------------------------------------------------------|
+| What         | Same-gender ride match with daily driver withdrawals                |
+| Who          | Riders, Drivers, Admin team                                         |
+| Where        | Customer App, Driver App, Admin web panel                           |
+| Why          | Safer rides for users, steady cash flow for drivers, easy control   |
+| Not Included | Deep tech design or detailed legal policy                           |
+
+How it works in short:
+- Riders join the app, set their gender, and book a ride.
+- System finds a driver of the same gender nearby.
+- Driver accepts, picks up, and completes the trip.
+- Rider pays easily; driver sees earnings and can withdraw daily.
+- Admin team watches trips, handles support, and keeps things smooth.
+
+Real-life examples:
+- A woman going to office at 9 pm can get a woman driver, and share trip status with family.
+- A male rider booking from the airport is matched with a male driver and sees clear fare before booking.
+- A driver finishes 5 trips in a day, checks earnings, and withdraws money to pay for fuel.
+- The admin team views city-wise trips, checks driver IDs, and helps riders through chat or call.
+
+Key promises:
+- Safer feel for riders through gender match and simple safety tools.
+- Better driver loyalty with daily withdrawals and clear earnings.
+- Easy control for the business through a clean admin panel and reports.
+
+What this overview covers:
+- Full flow from onboarding to support for riders and drivers.
+- Basic checks for ID and documents.
+- Core ride operations like search, match, trip, payments, and payouts.
+- Price control and simple analytics for your team.
+
+What this overview does not cover:
+- Technical architecture, servers, or coding details.
+- Deep policy documents or legal wording.
+
+Document Title: document (1) BRD
+
+1. Project Overview
+Rapido SafeMatch is a ride-hailing service that matches riders and drivers of the same gender for better comfort and safety. Drivers can withdraw their earnings daily.
+
+The project covers Customer App, Driver App, and Admin Panel. It includes all steps from onboarding to support, with compliance, dispatch, payments, pricing, and reports.
+
+2. Business Objective
+The goal is to give riders a safer and more comfortable ride option through same-gender matching. It also helps drivers with steady cash flow through daily withdrawals.
+
+This will improve trust, reduce trip cancellations, and increase repeat use. It will also give the client better control over operations and support.
+
+3. Scope of Work
+In Scope
+- Customer App: signup, profile, set gender, find rides, book, track, pay, get support, safety tools, and trip history.
+- Driver App: signup, KYC, set availability, accept trips, navigate, see earnings, daily withdrawals, safety tools, and support.
+- Admin Panel: user management, KYC checks, trip and dispatch view, pricing, payouts, refunds, support tools, city and zone settings, and reports.
+- Payments and payouts: add money methods, fare rules, driver earnings, and daily withdrawal flow.
+- Compliance and safety: KYC, number masking, SOS, trip sharing, and data privacy basics.
+
+Out of Scope
+- Technical architecture, code stack, and server setup.
+- Deep legal and policy drafts beyond simple rules shown in the app.
+- Custom hardware, devices, or call center setup.
+- Third-party contracts and city-level permits not owned by the client.
+
+4. Key Features / Modules
+Customer App
+- Easy signup with mobile OTP, simple profile, language choice, and saved places like Home and Work.
+- Choose gender and agree to same-gender matching for rides.
+- Map home screen with live location, quick destination search, and clear fare estimate before booking.
+- Ride booking with same-gender match filter, live driver search, and wait time shown. Option to schedule a ride later where allowed.
+- Driver details on assignment: name, photo, rating, vehicle, and live ETA. Masked call and chat to protect numbers.
+- Pickup flow with clear status like Arriving and Waiting. Optional secure code to start the ride.
+- In-trip view with live map, ETA, and route. Safety tools: SOS, share trip with trusted contacts, and silent alert.
+- Payments by supported methods with receipt. Clear refund and promo handling where applicable.
+- Ratings and feedback after the trip. Simple help center with FAQs, chat/call support, and ticket tracking.
+- Trip history with receipts, GST details where needed, and easy rebook.
+
+Driver App
+- Signup with mobile OTP and KYC flow (ID, vehicle, license). Fast approval steps in the app.
+- Set availability, go online/offline, and auto-accept or manual accept as per policy.
+- Trip offers with pickup distance, fare, and rider gender match. Clear directions and one-tap navigation.
+- Pickup and start trip with optional secure code. Masked call and chat with rider.
+- In-trip guidance with live route and alerts for road changes. Clear end-trip and fare summary.
+- Earnings wallet with daily summary, bonuses, and penalties where applied. Daily withdrawal request with limits and cut-off times.
+- Safety tools: SOS, quick call to helpline, and report an issue. Number masking for privacy.
+- Support center for payouts, documents, and trip issues. Notices for expiring documents.
+
+Admin Panel
+- User management: view, search, edit, block/unblock, and reset basic details. KYC review and approvals.
+- Trip and dispatch: live map, active trips, rider-driver match rules, manual trip help, cancel reasons, and no-ride zones.
+- Pricing and promos: base fare, per km/min fare, surge, city and zone pricing, and promo codes with limits.
+- Payouts and refunds: driver earnings, daily withdrawal approval rules, bank issue handling, and rider refunds.
+- Compliance and safety: audit logs, document expiry alerts, SOS monitoring, and fraud checks like fake GPS or cash misuse.
+- Support tools: ticket inbox, canned replies, case notes, and escalation.
+- Reports and analytics: trips, earnings, cancellations, supply-demand, safety events, and daily health summary.
+
+5. Deliverables
+- Customer Mobile App (Android and iOS) with full booking, safety, and payments flow.
+- Driver Mobile App (Android and iOS) with KYC, trips, earnings, and daily withdrawals.
+- Admin Web Panel with user, trip, pricing, payouts, support, and reports.
+- Basic training guide, FAQs, and short videos for users, drivers, and staff.
+- Test report, UAT sign-off, and launch checklist.
+
+6. Timeline
+- Discovery and final scope: 1–2 weeks.
+- UX/UI and content: 2–3 weeks.
+- Build and integrations: 6–8 weeks.
+- Testing and UAT: 2–3 weeks.
+- Pilot in one city: 2 weeks.
+- Launch and handover: 1 week.
+
+Timelines may change based on scope changes, third-party approvals, and local rules.
+
+7. RAID (Risks, Assumptions, Issues, Dependencies)
+Risks
+- Fewer drivers or riders in early days can lead to longer wait times.
+- Payment or bank outages can delay driver withdrawals.
+- Local rules may limit who can drive or where service runs.
+- Misuse or fake profiles may cause safety concerns.
+
+Assumptions
+- Client will provide city list, service hours, and fare rules.
+- KYC documents are valid and accepted by local rules.
+- Payment gateways and banks will support daily withdrawals.
+- Support staff will be available for pilot and launch.
+
+Issues
+- High cancellations can hurt trust and income.
+- Poor maps or GPS in crowded areas can affect pickup.
+- Device or app storage limits on older phones can slow the app.
+- Language gaps may cause confusion in instructions.
+
+Dependencies
+- Payment gateway for collections and refunds.
+- Bank partner for driver payouts and daily withdrawals.
+- Map and SMS partners for location, OTP, and alerts.
+- Legal and policy approval from the client for KYC and safety rules.
+
+8. Costing & Payment Terms
+- A detailed cost estimate will be shared after final scope and city list. Cost will cover design, build, testing, and launch.
+- Suggested payment plan: 20% on kickoff, 30% after design sign-off, 30% after build completion, 20% after UAT and launch.
+- Change requests will be costed separately after client approval.
+- Taxes, partner fees, and government charges are extra if applicable.
+
+9. Conclusion
+Rapido SafeMatch will give riders a safer and more comfortable ride choice and help drivers earn and withdraw daily. The simple flows, clear pricing, and strong safety tools will build trust and repeat use.
+
+With the Customer App, Driver App, and Admin Panel working together, the client will have full control of trips, payouts, and support. This will help the business grow in a steady and compliant way.
+
+Document Title: document (1) BRD
+
+1. Project Overview
+This project is for Rapido SafeMatch, a ride-hailing service that matches riders and drivers of the same gender for better comfort and safety. It covers Customer App, Driver App, and Admin Panel with full flow from onboarding to support.
+
+2. Business Objective
+The goal is to offer safer and more trusted rides, especially for women and other users who prefer same-gender drivers. It also helps drivers with daily withdrawals, easy earnings tracking, and simple support to grow supply and keep service reliable.
+
+3. Scope of Work
+In Scope:
+- Customer App: signup, booking, same‑gender match, live trip, payments, safety, support.
+- Driver App: signup and KYC, availability, trip offers, navigation, earnings, daily withdrawals, safety, support.
+- Admin Panel: user and KYC checks, trip and dispatch ops, pricing, payments/payouts, support tools, reports and analytics.
+
+Out of Scope:
+- Technical architecture, code stack, and hosting details.
+- Deep policy or legal documents beyond basic rules needed to run the app.
+- Third‑party contracts (maps, SMS, payments, KYC) procurement by vendor.
+
+4. Key Features / Modules
+Customer App:
+- Mobile login with OTP, profile, language, gender selection and consent.
+- Pick‑up and drop, fare shown before booking, schedule later (where enabled).
+- Same‑gender match, driver details, live ETA, masked call and chat.
+- Safety tools: SOS, share trip, silent alert, secure pickup code.
+- Pay by UPI/card/wallet/cash, receipts, ratings, help and support.
+
+Driver App:
+- Mobile login, KYC upload, vehicle details, profile and gender.
+- Go online/offline, accept or reject offers, route guidance.
+- Trip status updates, masked calls, in‑app safety tools.
+- Earnings view, daily withdrawals to bank, incentives and bonuses.
+- Help center, simple dispute and ticket system.
+
+Admin Panel:
+- Manage customers and drivers, KYC review and approvals.
+- Trip monitoring, live map view, manual reassign and cancel controls.
+- Pricing rules (base, distance, time, surge/peak), promo codes, taxes.
+- Payments and payouts dashboard, settlement reports, dispute handling.
+- Compliance checks, safety incident log, alerts, audit trail.
+- Reports and analytics on supply, demand, revenue, cancellations, safety.
+
+5. Deliverables
+- Customer Mobile App (Android and iOS) with all in-scope features.
+- Driver Mobile App (Android and iOS) with KYC, trips, earnings, and daily withdrawals.
+- Admin Web Panel for operations, pricing, payouts, support, and reports.
+- Basic dashboards and reports for trips, earnings, and safety.
+- Branding, copy, and screens as per approved design.
+- Test builds, UAT support, production release, and go‑live checklist.
+- User guides: short videos or PDFs for customers, drivers, and admins.
+- One initial training session for the client team.
+
+6. Timeline
+- Discovery and sign‑off: 2 weeks (requirements, user flows, designs).
+- Build and internal testing: 6–8 weeks (apps and admin).
+- UAT and fixes: 2–3 weeks (client testing, feedback, refinements).
+- Launch and handover: 1 week (store submissions, go‑live, training).
+Note: Timeline may change based on approvals, store reviews, and third‑party setups.
+
+7. RAID (Risks, Assumptions, Issues, Dependencies)
+Risks:
+- Not enough same‑gender drivers in some areas may cause longer wait times.
+- Payment or bank delays can affect driver daily withdrawals.
+- Map or network issues can impact live tracking and ETAs.
+- Sudden changes in local rules may affect matching rules or KYC.
+
+Assumptions:
+- Client will provide brand assets, languages, and basic policy text on time.
+- Client will arrange needed accounts for SMS, payments, KYC, and maps.
+- Quick feedback and approvals within 2 working days per round.
+- Same‑gender matching is allowed in target cities as per local rules.
+
+Issues:
+- Final rules for cancellation fees and refunds not yet confirmed.
+- Clear process for safety incidents and escalations needs sign‑off.
+- City‑wise service areas and price rules need confirmation.
+- Driver incentive plan and withdrawal cut‑off timings to be finalized.
+
+Dependencies:
+- SMS/OTP provider for login and alerts.
+- Map provider for location, routing, and ETA.
+- Payment gateway and bank for customer payments and driver payouts.
+- App Store and Play Store approvals for app release.
+
+8. Costing & Payment Terms
+- Project cost will be shared in the commercial proposal based on scope.
+- Suggested payment plan: 30% on start, 30% after design sign‑off, 30% after UAT sign‑off, 10% after go‑live.
+- Any new feature or change beyond this BRD will be quoted separately.
+- Annual support and maintenance (AMC) and cloud costs are extra, as agreed.
+
+9. Conclusion
+Rapido SafeMatch will offer a safer, more trusted ride option with the comfort of same‑gender matching. Drivers get daily access to their earnings, which helps improve supply and service levels. With clear apps and a strong admin panel, the client can run operations smoothly and scale city by city.
+
+Document Title: document (1) BRD
+
+1. Project Overview
+This project is Rapido SafeMatch, a ride-hailing service that matches rider and driver of the same gender for comfort and safety. It covers Customer App, Driver App, and Admin Panel from onboarding to support. The main focus is safe rides and daily money withdrawal for drivers.
+
+2. Business Objective
+The goal is to make rides feel safer and more respectful, especially for women and families. It also helps drivers by giving them faster access to their earnings, which improves driver loyalty and service quality. The system gives the client better control on trips, prices, payouts, and support.
+
+3. Scope of Work
+In Scope:
+- Customer and Driver onboarding, ID checks, and profiles.
+- Same-gender match, booking, live tracking, and trip flow.
+- Payments, refunds, driver payouts (daily), pricing rules, and coupons.
+- Safety tools, support tickets, push/SMS alerts, and basic reports.
+- Admin control for users, trips, prices, payouts, and compliance.
+
+Out of Scope:
+- Detailed technical design, hosting setup, and source architecture.
+- Deep legal or policy writing beyond what is needed for the features.
+- Marketing, branding, and field operations like driver recruitment.
+- Hardware, call center setup, and third-party contracts.
+
+4. Key Features / Modules
+Customer App:
+- Create account, set gender, set language, manage profile and saved places.
+- Book rides now or later, see fare estimate, live tracking, receipts.
+- Pay by card, UPI, wallet, or cash; refunds to source.
+- Safety tools: SOS, share trip, masked calls and chat, support chat.
+
+Driver App:
+- Sign up with mobile, ID check, upload documents, set gender.
+- Go online/offline, accept rides, navigation, trip start/stop.
+- Earnings view, tips, daily withdrawal to bank, payout history.
+- Ratings, support chat, safety tools, and simple compliance reminders.
+
+Admin Panel:
+- Manage users, drivers, documents, and verification status.
+- Live trips view, dispatch support, cancellations and refunds.
+- Price zones, surge, coupons, and city/service area control.
+- Payout review, compliance flags, tickets, and basic analytics.
+
+5. Deliverables
+- Android and iOS Customer App (production-ready).
+- Android Driver App (production-ready).
+- Web-based Admin Panel with role-based access.
+- Basic analytics dashboards and standard reports.
+- Training session, quick start guides, and release notes.
+- UAT support, app store submission help, and go-live support.
+
+6. Timeline
+- Discovery and planning: 1–2 weeks.
+- UX/UI design and flows: 2 weeks.
+- Build core features (apps + admin): 6–8 weeks.
+- Testing, fixes, UAT, and training: 2–3 weeks.
+- Go-live, monitoring, and handover: 1 week.
+Note: Timelines depend on quick approvals, vendor access, and test data.
+
+7. RAID (Risks, Assumptions, Issues, Dependencies)
+Risks:
+- Low driver supply for same-gender match in some areas or late-night hours.
+- Payment gateway delays or bank downtimes affecting payouts.
+- Policy or rule changes by city authorities.
+- App store review delays during launch.
+
+Assumptions:
+- Client will share final policies, brand assets, and city list on time.
+- Payment gateway, SMS/OTP, maps, and bank accounts are ready.
+- App store accounts (Google/Apple) are owned and managed by the client.
+- Same-gender matching policy is approved by the client’s legal team.
+
+Issues:
+- Final rules for cancellations, no-shows, and penalties to be confirmed.
+- Peak pricing and city-wise price caps to be agreed.
+- Refund rules and timelines to be locked with finance.
+- Driver payout cut-off time and bank settlement window to be fixed.
+
+Dependencies:
+- Third-party services: maps, OTP/SMS, payment gateway, and bank payouts.
+- ID check vendor and compliance guidelines by the client.
+- App store approvals and test devices for both Android and iOS.
+- Driver recruitment and local marketing by the client for supply and demand.
+
+8. Costing & Payment Terms
+- Pricing will be a fixed project cost after scope sign-off. It includes design, development, testing, and one-time deployment support. Third-party fees (SMS, maps, payment) are extra at actuals.
+- Suggested payment plan: 30% at kick-off, 30% after design and core build sign-off, 20% after beta/UAT, 20% after go-live. All taxes (like GST) are extra.
+- Any new features or major changes after sign-off will be shared as a separate change order with time and cost. Minor text or content edits are included during UAT.
+- After launch, monthly support and maintenance can be taken as a separate plan. This can cover bug fixes, updates, and small improvements.
+
+9. Conclusion
+Rapido SafeMatch will give a safe and trusted ride option with a clear focus on same-gender matching and daily driver payouts. It will help the client run smooth operations, reduce support load, and build strong customer trust. With simple apps, clear admin control, and steady payouts, the business can scale to new cities with confidence.
+
+Document Title: document (1) BRD
+
+1. Project Overview
+This project is Rapido SafeMatch, a ride-hailing service where riders are matched with drivers of the same gender for comfort and safety. It covers Customer App, Driver App, and Admin Panel from onboarding to support.
+
+The main goal is to make rides feel safer for women and other users who want same-gender rides, and to help drivers earn better with a daily withdrawal option.
+
+2. Business Objective
+The project solves two key needs: safe and comfortable rides for users, and fast access to money for drivers with daily withdrawals.
+
+It will build trust, increase trip bookings, and improve driver loyalty by giving clear, simple tools for rides, payments, and support.
+
+3. Scope of Work
+In scope: onboarding, KYC basics, booking, gender-based matching, live trip, safety tools, pricing, payments, driver payouts, support, and admin controls with reports.
+
+Out of scope: technical architecture, deep legal or policy documents, new third-party systems not agreed, and any hardware or devices.
+
+4. Key Features / Modules
+- Customer App: profile, gender setting, booking, live tracking, payments, SOS, trip share, support.
+- Driver App: signup with KYC, availability, trip offers, navigation, earnings, daily withdrawal, safety, support.
+- Admin Panel: user and driver management, verification, trips and dispatch view, pricing rules, payouts, basic compliance, support tools, analytics.
+
+5. Deliverables
+- Customer mobile app (Android and iOS).
+- Driver mobile app (Android and iOS).
+- Admin web panel with secure login.
+- Setup of payments and payouts as per agreed partners.
+- Basic analytics dashboard and standard reports.
+- User guides and a short training session.
+
+6. Timeline
+The estimated delivery is 12–16 weeks after kickoff. Key steps include discovery and planning, design, development, testing, and launch.
+
+Milestones, demo builds, and sign-offs will be shared at each phase. Any change in scope may change the timeline.
+
+7. RAID (Risks, Assumptions, Issues, Dependencies)
+Risks
+- Delay in KYC or payment partner approvals can slow launch.
+- Low driver supply in some areas may impact matching.
+- Policy changes on safety or data can require updates.
+- App store reviews may take longer than expected.
+
+Assumptions
+- Client will provide branding, copy, and policies on time.
+- Chosen payment and payout partners will support needed features.
+- Service will start in agreed cities and zones.
+- SMS, maps, and OTP costs will be covered by client.
+
+Issues
+- Edge cases like weak network can affect live tracking.
+- Disputes on fare or cancellation may need clear rules.
+- Handling same-gender match when supply is low needs fallback.
+- Support load may rise at launch; staffing plan is needed.
+
+Dependencies
+- Payment gateway, payout partner, and SMS provider.
+- Map and geocoding services for search and ETA.
+- KYC tools for driver verification.
+- Client approvals for pricing, zones, and policies.
+
+8. Costing & Payment Terms
+Pricing will be a fixed project fee based on final scope, plus taxes as per law. Any extra features not in scope will be quoted separately.
+
+Suggested payment plan: 30% at kickoff, 30% after design sign-off, 30% after development UAT build, 10% at go-live. Annual support and cloud costs are separate.
+
+9. Glossary
+Rider
+A customer who books and takes a ride. The rider uses the Customer App to select pickup and drop, see fares, pay, and get support.
+Example: A rider chooses “Home” as pickup and “Office” as drop and books a bike taxi.
+
+Driver
+A person who accepts ride requests and completes trips. The driver uses the Driver App to go online, view offers, and earn.
+Example: A driver goes online at 8 AM and accepts a trip to a nearby office area.
+
+Same-Gender Match
+A rule that matches a rider with a driver of the same gender for comfort and safety. The rule is applied at search and assignment.
+Example: A female rider will be matched with a female driver when available in the area.
+
+KYC
+Know Your Customer. Basic ID checks for drivers to confirm identity and vehicle details. This helps keep the platform safe.
+Example: A driver uploads Aadhaar, driving licence, and vehicle RC for review.
+
+OTP
+One-Time Password used to verify mobile number or to start a trip. It is a short code sent by SMS or shown in the app.
+Example: The rider reads a 4-digit OTP to the driver to start the ride.
+
+ETA
+Estimated Time of Arrival. Shows how long the driver will take to reach pickup, and the time to reach drop during the trip.
+Example: The app shows “Driver arriving in 5 minutes.”
+
+Dispatch
+The system that finds, offers, and assigns trips to drivers. It checks location, gender match, and other rules.
+Example: The system first searches within 1 km, then expands to 2 km if no match is found.
+
+Fare Estimate
+The expected price shown before booking. It is based on distance, time, area rules, and pricing settings.
+Example: The estimate shows ₹120–₹140 for a 7 km ride.
+
+Dynamic Pricing
+A flexible fare that may go up or down based on demand and supply. It helps reduce wait time when demand is high.
+Example: During rain, fares may rise slightly to bring more drivers online.
+
+Cancellation Fee
+A small fee when a rider or driver cancels late or after wait time. It is meant to cover time and distance spent.
+Example: If a driver reaches pickup and waits beyond the grace time, a fee may apply when the rider cancels.
+
+Grace Time
+Free wait time at pickup before any fee. It helps riders reach the vehicle without hurry.
+Example: The first 3–5 minutes of waiting are free.
+
+Masking
+Hiding real phone numbers by using in-app chat or masked calls so personal numbers are not shared.
+Example: The rider calls the driver through the app without showing the actual phone number.
+
+SOS
+A safety button in the app to call for help. It can alert support, share live trip, or call local helplines.
+Example: The rider presses SOS to share live location with trusted contacts.
+
+Trip Share
+A feature to share live trip link with family or friends so they can track the ride until drop.
+Example: The rider shares a link on WhatsApp that shows the car moving on the map.
+
+Service Zone
+The area where the service is active. If outside the zone, the app will show a clear message.
+Example: The rider sees “Service not available here” when trying to book outside city limits.
+
+Earnings
+Money that a driver makes from trips, bonuses, and tips, minus commissions or fees if any.
+Example: A driver completes 10 trips and sees total earnings for the day in the app.
+
+Daily Withdrawal
+An option for drivers to take out money they earned on the same day, up to a set limit.
+Example: At 8 PM, the driver withdraws ₹1,200 from today’s earnings to a bank account.
+
+Payout
+The transfer of driver earnings to a bank account or wallet. It can be daily, weekly, or on-demand.
+Example: The system sends a payout at day end after deducting platform fees.
+
+Commission
+A small fee or percentage taken by the platform from each trip for running the service.
+Example: If the fare is ₹100 and the commission is 10%, the platform keeps ₹10.
+
+Support Ticket
+A record of a rider or driver complaint or request, tracked until it is solved.
+Example: A rider raises a ticket for a misplaced item and gets updates in the app.
+
+Dispute
+A case where the rider or driver disagrees on fare, wait time, or any charge, and asks for review.
+Example: The driver disputes a cancellation fee that they feel is unfair.
+
+Admin Panel
+A secure web tool for staff to manage users, trips, pricing, payouts, and support. It also shows reports and alerts.
+Example: An admin reviews a driver’s KYC and approves the account.
+
+Analytics Dashboard
+Simple screens with charts and numbers to track trips, earnings, supply, demand, and support trends.
+Example: The dashboard shows peak hours and city areas with low driver supply.
+
+Compliance
+Basic rules to keep the service legal and safe, such as KYC, data protection, and local transport guidelines.
+Example: The platform stores KYC data safely and follows data privacy rules.
+
+Onboarding
+The steps to join the platform. For riders, it is sign-up and profile. For drivers, it includes KYC and vehicle details.
+Example: A driver completes onboarding in the app in 20 minutes.
+
+In-App Chat
+Text messages between rider and driver inside the app so they can coordinate pickup without sharing numbers.
+Example: The rider sends “I am near Gate 2” in chat.
+
+Secure Pickup Code
+A short code shown in the rider app to start the trip safely. It makes sure the right rider is in the right vehicle.
+Example: The driver enters the code before starting the meter.
+
+Route
+The path from pickup to drop shown on the map. It updates based on traffic and road blocks.
+Example: The app suggests a faster route when traffic builds up.
+
+Wallet
+A digital balance in the app which can be used to pay fares or get refunds and bonuses.
+Example: A rider uses wallet balance plus UPI to pay the fare.
+
+UPI
+Unified Payments Interface used in India for quick payments. Riders can pay by UPI; drivers can get payouts to bank accounts.
+Example: The rider pays via UPI ID and gets an instant receipt.
+
+Receipt
+A simple bill sent after the trip with fare details, taxes if any, and payment method.
+Example: The rider gets an email and in-app receipt after drop.
+
+Out of Service
+A message shown when service is not available in a certain area or time.
+Example: Late night in a far area may show out-of-service notice.
+
+Peak Hours
+Times of the day when demand is high, such as office hours or rain. Fares or wait times may change.
+Example: 6–9 PM often shows higher demand near malls.
+
+Audit Log
+A record of key actions in the admin panel, such as price changes or account status updates.
+Example: The system logs who changed the city fare rules.
+
+Soft Block
+A temporary limit on an account due to missing KYC, safety checks, or too many cancellations.
+Example: A driver with repeated no-shows gets a soft block and a warning.
+
+Hard Block
+A full stop on an account due to serious issues like fraud or safety violations.
+Example: A driver account is blocked after confirmed policy breach.
+
+Service Quality
+Measures such as acceptance rate, on-time arrival, and ratings. These help keep the platform reliable.
+Example: Drivers with high ratings may get more trip offers.
+
+Rating and Feedback
+Stars and comments given by riders and drivers after a trip. Used to improve service and training.
+Example: A rider rates 5 stars and notes “Clean vehicle.”
+
+Example Scenarios
+- Low Supply: A female rider tries to book at 11 PM but no female driver is nearby. The app shows clear options to retry, change pickup, or pick schedule later.
+- Payment Fail: A rider’s UPI payment fails. The app retries or asks to switch to cash or another method and issues a receipt once paid.
+- Safety Use: During a late ride, the rider shares the live trip with a family member and keeps SOS visible for peace of mind.
+
+Data Privacy
+Respect for user data, with limited access, secure storage, and clear consent for features like trip share and notifications.
+Example: Phone numbers are masked, and only trusted staff can view KYC when needed.
+
+City Rules
+Local transport rules that may affect fares, timings, or documents. The platform will follow the rules for each city.
+Example: A city may set a minimum fare or require special badges for drivers.

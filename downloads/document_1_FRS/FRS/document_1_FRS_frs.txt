@@ -1,0 +1,1169 @@
+Document Title: document (1) BRD FRS
+
+1. Document Overview
+This Functional Requirements Specification, hereafter referred to as the FRS, defines the functional behavior, usage context, and boundary conditions for Rapido SafeMatch, a same‑gender ride‑matching platform composed of a Customer Application, a Driver Application, an Administrative Panel, and a Super Admin governance layer. The document translates the intent captured in the base Business Requirements Document into implementable and testable functional statements, and it frames those statements within realistic operational constraints, integration needs, quality goals, and compliance expectations. The overview introduces the product background and business context, clarifies scope boundaries, positions the system within its operating environment, identifies dependencies and assumptions, and explains how traceability from business intent to functional behavior will be maintained across subsequent sections.
+
+The solution targets three core user groups. Riders seek a travel option that feels safer and more comfortable through same‑gender matching, transparent pricing, and prominent safety features. Drivers seek predictable earnings with the flexibility of daily withdrawals supported by clear settlement logic, compliance‑friendly KYC, and straightforward support flows. Operations users and administrators seek effective controls for identity verification, pricing and zone configuration, incident response, and analytical oversight that translate into lower cancellations, higher fulfillment, and stronger trust.
+
+The overview uses real‑world examples such as a female rider returning from work at 9:00 PM who is matched with a female driver and a male rider booking during morning rush hour who is matched with a male driver, together with field‑tested parameters like daily withdrawal cut‑offs, KYC expiry reminders, and masked communications. The subsequent sections will expand these narratives into detailed functional requirements, with explicit inputs, outputs, constraints, validations, error handling, and reporting needs. All features are designed to work within a city‑wise service model that respects local transport rules, supports multilingual content, and provides mechanisms for service continuity during temporary outages of payment or geolocation services.
+
+1.1 Background and Business Context
+Rapido SafeMatch emerges in the context of rising expectations for trust, privacy, and user control in urban mobility. Traditional ride‑hailing often optimizes for speed and price, while many riders, especially women and riders unfamiliar with specific neighborhoods, value comfort, predictability, and the option to ride with a driver of the same gender. The platform addresses this preference through a deterministic same‑gender matching rule, reinforced by safety features such as secure pickup codes, number masking, and a visible SOS. For drivers, predictability of cash flow is equally critical; the system’s daily withdrawal feature mitigates liquidity constraints by providing access to earnings at the end of each day or within defined withdrawal windows.
+
+The business context thus balances two imperatives. The first imperative is to increase perceived and actual safety for riders through identity assurance, transparent information, and responsive support. The second imperative is to increase driver loyalty and supply reliability by simplifying KYC, clarifying earnings and deductions, and enabling timely payouts. The platform is designed to scale city by city, with configurable pricing, zones, and policies, and a centralized analytics capability that surfaces operational health, exception patterns, and compliance status.
+
+The following table summarizes the business drivers, their operational manifestations, and the high‑level functional responses that this FRS will specify in downstream sections.
+
+Table 1‑1: Business Drivers and Functional Responses
+| Business Driver                          | Operational Manifestation                                                | Functional Response Summarized                                             |
+|------------------------------------------|---------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Safer and more comfortable rides         | Same‑gender matching and visible safety tools                            | Deterministic gender filter in dispatch and SOS with trusted contact share |
+| Driver liquidity and loyalty             | Daily withdrawal of earnings and clear payout statements                 | Driver wallet, withdrawal limits, cut‑off times, and settlement logs       |
+| Transparent pricing and receipts         | Fare estimate before booking and itemized post‑trip receipts             | Estimator API, tax breakdown, and receipt templates                        |
+| Operational control and compliance       | Admin verification, audit logs, and document expiry management           | KYC review workflows, audit trails, and expiry alerts                      |
+| Reduced cancellations and disputes       | Accurate ETAs, pickup guidance, and clear cancellation rules             | ETA computation, grace time logic, and dispute ticket templates            |
+
+1.1.1 Problem Statement and Strategic Intent
+Urban riders often report that the absence of a choice in driver gender affects their willingness to travel at certain times or in specific locations. Drivers report that weekly or delayed payouts do not align with daily fuel and maintenance expenses. The strategic intent of Rapido SafeMatch is therefore to unlock latent demand by improving rider comfort and to stabilize supply by improving driver cash flow, while equipping operations teams with consistent tools to manage identity, pricing, and safety incidents. Success is measured by fulfillment rates during sensitive hours, repeat bookings by safety‑conscious riders, and driver online hours sustained by daily access to earnings.
+
+The table below proposes measurable outcomes that the solution will monitor through the analytics and reporting module to confirm the strategic thesis.
+
+Table 1‑2: Strategic Outcomes and Target Metrics
+| Outcome Category            | Metric Definition                                                | Baseline Assumption | Target at 90 Days | Target at 180 Days |
+|----------------------------|------------------------------------------------------------------|---------------------|-------------------|--------------------|
+| Safety‑driven adoption     | Share of rides using same‑gender match in enabled zones          | 0% at launch city   | 55%               | 65%                |
+| Supply stability           | Average driver online hours per active day                       | 3.0 hours           | 3.8 hours         | 4.2 hours          |
+| Liquidity impact           | Share of drivers using daily withdrawal at least 4 times weekly  | 0%                  | 45%               | 60%                |
+| Fulfillment reliability    | Match success within 90 seconds during peak                      | 60%                 | 80%               | 85%                |
+| Cancellation control       | Rider cancellations after driver arrival rate                    | 9%                  | 6%                | 5%                 |
+
+1.2 Product Scope and Boundaries
+The scope of this FRS covers all functional behavior of the Customer Application, the Driver Application, the Administrative Panel, and the Super Admin layer that governs platform configuration and compliance controls. The document excludes low‑level code design and infrastructure topology but includes interface behavior for third‑party services such as maps, SMS/OTP, payments, and bank payouts. The scope also covers city‑level configuration parameters including price zones, surge and peak rules, and service hours, along with KYC flows, document lifecycle management, number masking, and support ticket handling.
+
+The boundaries are drawn to ensure testable behavior at the feature level without prescribing internal implementation patterns beyond what is necessary for integration correctness and performance envelopes. For example, the dispatch engine’s deterministic gender filter and search radius expansion logic will be specified by inputs, outputs, and timing constraints rather than algorithmic internals. Similarly, daily withdrawal logic will define eligibility rules, cut‑off times, and settlement states without mandating a specific payments orchestration engine, provided that all externally observable behaviors are met.
+
+To provide clarity on what is expressly included and excluded at the functional level for this release, the table below enumerates representative items with their boundary status.
+
+Table 1‑3: Scope Boundary Illustration
+| Capability Area             | Example Functionality                                                | Boundary Status for This FRS                          |
+|----------------------------|----------------------------------------------------------------------|-------------------------------------------------------|
+| Same‑gender dispatch       | Gender selection at onboarding and deterministic match filter        | In scope and fully specified                          |
+| Safety features            | SOS button, trusted contact sharing, secure pickup code              | In scope and fully specified                          |
+| Payments collection        | UPI, card, wallet, and cash handling                                 | In scope and fully specified                          |
+| Driver payouts             | Daily withdrawal with cut‑off and limits                             | In scope and fully specified                          |
+| KYC and document lifecycle | Driver ID, license, RC capture, review, expiry notifications         | In scope and fully specified                          |
+| Deep fraud analytics       | Advanced machine learning anomaly detection                           | Out of scope for this release; basic checks included  |
+| IVR call center            | Voice IVR trees and telephony integration                            | Out of scope; masked calling via partner included     |
+| Infrastructure design      | Autoscaling groups, container orchestration, and VPC topology        | Out of scope for FRS; addressed in technical design   |
+
+1.2.1 In‑Scope Capabilities at a Glance
+The FRS will fully specify the following groups of capabilities: identity and onboarding for riders and drivers, ride search and booking with deterministic same‑gender matching, trip lifecycle from allocation through completion, fare estimation and itemized receipts, payment acceptance and handling of failures and reversals, driver earnings computation and daily withdrawal including eligibility and limits, support ticket creation and management tied to trips and payouts, admin and super admin configuration of cities, zones, pricing, documents, and roles, and reporting and analytics for operations metrics and compliance observability.
+
+1.2.2 Out‑of‑Scope Items at FRS Level
+The FRS does not prescribe the hardware or cloud infrastructure, network topologies, or specific programming frameworks beyond what is identified as a dependency in the later architecture section. It also does not include detailed legal policy texts beyond references to compliance needs and user‑facing summaries on consent, nor does it include advanced artificial intelligence features for fraud detection or demand prediction in this release.
+
+1.3 Product Perspective and System Components
+Rapido SafeMatch is a multi‑application product with shared services and consistent identity and audit controls. The Customer Application focuses on reliable booking, clear information, and safety. The Driver Application focuses on efficient trip handling, predictable earnings visibility, and on‑demand withdrawal. The Administrative Panel focuses on verification, configuration, and incident response at an operational level, while the Super Admin Panel provides platform‑wide governance, environment configuration, and privileged audit.
+
+The components interoperate through authenticated APIs, with strong separation of concerns between user‑facing mobile clients and administrator web consoles. Maps, SMS/OTP, payments, and payouts are provided by third parties and abstracted behind integration interfaces that surface predictable error codes and retries. The product perspective emphasizes configurability by city, versioned rule sets, and comprehensive auditability of all changes to sensitive settings such as pricing and driver account status.
+
+The table below introduces the components and explains their core functional mandate.
+
+Table 1‑4: Component Summary and Core Mandate
+| Component              | Primary Users             | Core Mandate                                                                      | Examples of Visible Behaviors                                                     |
+|-----------------------|---------------------------|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Customer Application  | Riders                    | Safe and transparent booking with same‑gender match and clear payments             | Fare estimate before booking, female‑driver match, SOS and trip share             |
+| Driver Application    | Drivers                   | Efficient trip handling and daily payout capabilities                              | Trip offers with pickup distance and rider gender, end‑of‑day withdrawal request  |
+| Admin Panel           | Operations and Support    | KYC review, trip oversight, pricing and zone management, and ticket handling       | Approve driver KYC, adjust city surge rules, reassign trips, process refunds      |
+| Super Admin Panel     | Platform Governance Team  | Environment configuration, role and permission schemes, and global audit oversight | Create admin roles, freeze pricing schema changes, view cross‑city audit logs     |
+| Shared Services       | All components via APIs   | Identity, payments, payouts, notifications, and analytics data pipeline            | OTP verification, UPI collection, bank payout initiation, push/SMS notifications  |
+
+1.3.1 Customer Application Overview
+The Customer Application provides a map‑centric home with location search, a visible fare estimate, and a booking flow that applies a deterministic same‑gender filter before assignment. It exposes masked communications with the driver, a secure pickup code for ride start, an SOS and trip share during the journey, and an after‑trip experience with receipts, ratings, and support ticket initiation. The application also maintains a trip history with city‑wise tax details where applicable.
+
+1.3.2 Driver Application Overview
+The Driver Application supports streamlined onboarding with document capture and ID validation, profile management including gender selection, and a controlled transition to active status based on KYC approval. While online, the driver receives trip offers with pickup distance, fare estimate or guaranteed minimum where applicable, and rider gender to satisfy same‑gender matching. The application provides integrated navigation, masked communications, and a clear end‑trip summary. The driver wallet reflects completed earnings, platform fees where applicable, and allows daily withdrawal requests governed by city‑wise limits and cut‑off times.
+
+1.3.3 Administrative Panels Overview
+The Admin Panel provides fine‑grained search and management of riders and drivers, including KYC review and document lifecycle monitoring. It exposes a live trip view for dispatch oversight, tools for manual intervention such as reassignment or cancellation with reason codes, and configuration of pricing, zones, and surge rules. Support staff manage tickets with templated communications, case notes, and escalation. The Super Admin Panel governs roles and permissions, sensitive global settings, and a consolidated audit log that records all changes to configurations, payouts rules, and account statuses.
+
+1.3.4 External Services and Integrations
+The product integrates with external providers for maps and navigation, SMS/OTP delivery, payments acceptance for riders, and bank payout rails for driver withdrawals. Each integration is designed with status introspection, standardized error mapping, idempotency keys for retries, and human‑readable logs to support root cause analysis. When a provider is temporarily unavailable, the system degrades gracefully by queuing operations, switching to backup channels where configured, or presenting clear user prompts with retry options.
+
+The following table summarizes the integration landscape as it is expected at the time of writing.
+
+Table 1‑5: External Integrations Overview
+| Service Type   | Primary Provider Example | Purpose in System                                  | Example Failure Mode and Visible Handling                         |
+|----------------|--------------------------|----------------------------------------------------|-------------------------------------------------------------------|
+| Maps/Geocoding | Google Maps or Mapbox    | Geolocation, routing, ETA, and reverse geocoding   | Route service timeout; show fallback ETA band and suggest retry   |
+| SMS/OTP        | Twilio or local SMS      | Mobile number verification and alerts              | OTP delivery delay; provide call‑me alternative or resend timer   |
+| Payments       | Razorpay/Stripe/Adyen    | UPI, card, wallet collection for rider fares       | Payment auth failure; prompt alternate method and issue receipt   |
+| Payouts        | RazorpayX/Bank APIs      | Daily driver bank transfers                        | Payout window closed; queue request and show expected settlement  |
+
+1.4 User Classes and Characteristics
+User classes are defined by the role they perform and the expectations they bring to the platform. Riders are consumers seeking comfortable rides with a bias toward safety and clarity. Drivers are supply partners seeking efficient utilization and daily liquidity. Operations users are staff members tasked with ensuring the reliability and compliance of the service, and super administrators are privileged users responsible for platform governance and risk controls. Each class interacts with distinct components but relies on shared services for identity, notifications, and auditability.
+
+To ground the user classes in practical terms, the table below presents succinct persona profiles with their contexts, goals, and constraints that directly influence functional requirements.
+
+Table 1‑6: User Classes and Representative Personas
+| User Class            | Persona Example                     | Context and Goals                                                                 | Constraints and Considerations                                                    |
+|----------------------|--------------------------------------|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Rider                | “Aisha, 28, Analyst”                 | Prefers female driver at late hours; wants predictable ETAs and receipts          | Limited storage on device; multilingual support needed                            |
+| Driver               | “Ravi, 34, Bike Owner”               | Seeks steady trips and daily withdrawal by 8:00 PM to cover fuel                  | Intermittent data connectivity; needs clear KYC reminders                         |
+| Operations Admin     | “Neha, 31, City Ops Lead”            | Monitors live trips, reviews KYC, adjusts surge in rain                           | Needs audit trails and reversible changes with effective dating                   |
+| Support Agent        | “Arun, 24, Rider Support”            | Resolves fare disputes and refunds within SLAs                                    | Requires case history, canned responses, and ticket escalation paths              |
+| Super Administrator  | “Vikram, 38, Platform Owner”         | Manages roles, permissions, and cross‑city configurations                          | Needs immutable audit and two‑person approval on sensitive changes                |
+
+1.5 Operating Environment
+The Customer and Driver Applications operate on Android and iOS smartphones with GPS, mobile data, and push notification capabilities. The Admin and Super Admin Panels are delivered as responsive web applications optimized for modern desktop browsers. The platform operates in city‑defined service zones, with time windows, pricing rules, and document policies that can differ by jurisdiction. The operating environment includes intermittent connectivity, variable GPS accuracy in dense urban areas, and occasional downtime of third‑party services that must be mitigated through user experience and backend resiliency strategies.
+
+The following table captures representative environment parameters to be considered during functional design and acceptance testing.
+
+Table 1‑7: Operating Environment Parameters
+| Dimension                | Representative Values and Notes                                                   | Functional Implications                                                                    |
+|-------------------------|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Mobile OS               | Android 8.0 and above; iOS 14 and above                                           | Graceful degradation on older devices; reduced animation and optimized network calls       |
+| Network                 | 3G/4G/5G mobile data; public Wi‑Fi; occasional offline minutes                    | Retry logic, offline banners, and cached last known locations                              |
+| Geolocation             | GPS multipath in high‑rise areas; urban canyons                                   | ETA tolerance bands and route recalculation prompts                                        |
+| Admin Browsers          | Latest Chrome and Edge on Windows 10/11; latest Chrome/Safari on macOS            | Keyboard shortcuts, accessibility focus, and CSV export performance                        |
+| Service Zones           | City polygons and sub‑zones with blacklisted pockets                              | Out‑of‑service messaging and booking prevention in disallowed areas                        |
+| Time Windows            | Daily payout cut‑offs between 6:00 PM and 9:00 PM by city                         | Eligibility checks, countdown timers, and queued settlements outside windows               |
+
+1.5.1 Geographic Rollout Illustration
+The launch strategy prioritizes cities with dense rider demand and known safety concerns during evening hours, balanced with the availability of same‑gender driver supply. A sample rollout view is presented below for illustration and test data planning.
+
+Table 1‑8: Sample City Rollout View
+| City         | Pilot Zones                         | Languages           | Initial Driver Pool | Female Driver Share | Payout Cut‑off | Notes on Local Rules                                  |
+|--------------|-------------------------------------|---------------------|---------------------|---------------------|----------------|-------------------------------------------------------|
+| Bengaluru    | Koramangala, Indiranagar, Whitefield| English, Kannada    | 1,200               | 18%                 | 8:00 PM        | Bike taxi allowed; city‑specific minimum fares apply  |
+| Hyderabad    | Hitec City, Gachibowli, Banjara Hills| English, Telugu     | 900                 | 16%                 | 7:30 PM        | Night safety patrol collaboration possible            |
+| Pune         | Hinjawadi, Kharadi, Baner           | English, Marathi    | 800                 | 14%                 | 8:30 PM        | Airport zone special pricing rules                     |
+
+1.6 Assumptions and Constraints
+The FRS rests on explicit assumptions to ensure that functional design remains realistic and testable. It assumes that same‑gender matching is permissible in the target cities, that the client will maintain accounts with selected SMS, map, payment, and payout providers, and that necessary KYC document templates and policy texts will be provided for city‑wise use. Constraints include regulatory caps on fares or specific document requirements, and operational realities such as delays in bank settlement windows, which must be reflected in user‑facing status messages and analytics.
+
+The next table enumerates assumptions and constraints that carry direct functional implications, enabling operations and testing teams to plan for edge cases and exception handling.
+
+Table 1‑9: Assumptions and Constraints with Functional Implications
+| Category      | Statement                                                                 | Functional Implication                                                                   |
+|---------------|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| Assumption    | Same‑gender matching policy is legally permissible in launch cities       | Gender capture at onboarding and dispatch filter remain enabled by default               |
+| Assumption    | Payment gateway supports UPI, card, and wallet with standardized webhooks | Payment state machine can rely on webhook retries and idempotent charge identifiers      |
+| Constraint    | Bank payout windows close at set city‑wise times                          | Withdrawal requests outside windows are queued with clear expected settlement timestamps |
+| Constraint    | City price caps may apply during peak hours                               | Estimator must enforce caps and show a capped‑fare badge on the fare component           |
+| Constraint    | Document types and formats vary by state                                  | KYC capture must be template‑driven with city/state configuration                       |
+
+1.7 Dependencies and Interfaces
+The platform depends on upstream identity verification through mobile OTP and downstream financial systems for settlement of rider payments and driver payouts. It also depends on maps for geolocation and navigation, and on notification gateways for timely communication with users. Interfaces must present deterministic request and response formats, predictable error codes, and clearly defined retry semantics. Admin users must be able to view integration health via status indicators, while support users must see actionable error messages mapped from provider responses to user‑friendly language.
+
+The table below maps core dependencies to their interface characteristics and visible behaviors that will be specified later in the FRS.
+
+Table 1‑10: Core Dependencies and Interface Characteristics
+| Dependency Type | Interface Characteristics                              | Visible Behaviors and Error Mapping                                                     |
+|-----------------|---------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| OTP/SMS         | RESTful API with rate limits and delivery receipts      | “OTP sent” with resend timer; fallback to voice call after two failed SMS attempts      |
+| Maps            | Routing and ETA APIs with polyline encoding             | ETA bands and reroute prompts when deviation exceeds configured thresholds              |
+| Payments        | Client tokens, server confirmations, webhook callbacks  | Pending, success, and failed states mapped to user receipts and support ticket triggers |
+| Payouts         | Payout initiation, status polling, and reconciliation   | Queued, processing, settled, or failed with actionable retry or correction messaging    |
+| Notifications   | Push and SMS templates with locale variants             | Consistent multilingual notifications tied to trip and payout state transitions         |
+
+1.7.1 Upstream and Downstream Data Flows
+Data flows from the Customer and Driver Applications to shared services for authentication, pricing, and dispatch decisions. Downstream flows connect to the analytics pipeline, which aggregates trip, payment, and safety events for dashboards and scheduled reports. The FRS will define schema elements for identifiers such as Trip ID, Rider ID, Driver ID, and Payout ID, along with the minimal required fields for idempotency of financial operations and reproducibility of audit views.
+
+1.8 High‑Level Use Scenarios
+High‑level scenarios illustrate how core capabilities come together in realistic journeys, setting the stage for detailed functional requirements in subsequent sections. A typical booking begins when a rider opens the Customer Application, confirms the pickup location, searches for a destination, and reviews a fare estimate. Upon confirmation, the dispatch engine applies the same‑gender filter, searches within a radius that expands over time, and assigns the trip to an eligible driver. The rider sees the driver’s name, photo, vehicle, and ETA, and communicates through masked calls or in‑app chat when needed. At pickup, a secure code protects ride start integrity. The trip progresses with live ETA and a clear route; upon completion, payment is collected and a receipt is issued. If the driver is eligible and within the payout window, the driver may initiate a daily withdrawal from the wallet balance corresponding to settled trips.
+
+The following table presents these narratives as concise scenario summaries that will be elaborated in functional sections with inputs, validations, and state transitions.
+
+Table 1‑11: Scenario Summaries
+| Scenario Name                  | Narrative Summary                                                                                      | Key States and Transitions                                                            |
+|--------------------------------|--------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| Same‑Gender Booking and Match  | Rider selects destination and confirms a fare; system matches with a driver of the same gender        | Search initiated, radius expansion, match found, driver en route, at pickup, in trip |
+| Secure Pickup and Trip Start   | Rider reads a four‑digit code at pickup; driver enters it to start meter                              | Awaiting code, code verified, trip started                                            |
+| Payment and Receipt            | Fare is paid by UPI or card; receipt with taxes is generated                                          | Payment pending, payment success or failure, receipt generated                        |
+| Daily Withdrawal               | Driver requests withdrawal at 7:45 PM before an 8:00 PM cut‑off                                       | Eligibility check passed, request queued, payout processing, payout settled           |
+| Safety Escalation              | Rider taps SOS and shares the trip link with a trusted contact; support creates a ticket automatically| SOS triggered, contact notified, support case opened, resolution logged               |
+
+1.8.1 Booking and Same‑Gender Matching Narrative
+A rider named Aisha sets her gender at onboarding as female and, on a late evening, books a ride from Indiranagar to Whitefield in Bengaluru. The application generates a fare estimate of ₹220 to ₹240 based on distance and time and shows an ETA of five minutes for the nearest available female driver. The dispatch engine first searches within one kilometer for female drivers and expands to two and then three kilometers if no match is found. A female driver named Meera accepts the offer. The application displays Meera’s profile, vehicle, and an arriving status. Upon arrival, Aisha confirms the secure four‑digit code, the driver starts the trip, and route guidance begins. The system records timestamps for request, assignment, arrival, start, and completion to support analytics and SLAs.
+
+1.8.2 Daily Driver Withdrawal Narrative
+A driver named Ravi completes seven trips by 7:30 PM in Hyderabad. His wallet shows earnings of ₹1,650 for the day after platform fees, with ₹1,450 marked as settled and ₹200 in pending due to a card payment under settlement. The city’s payout cut‑off is 7:30 PM. Ravi initiates a withdrawal for ₹1,400, passing the city‑defined daily limit of ₹1,500 and the minimum net balance rule of ₹100. The system confirms eligibility, places the payout request in a queue, and returns a “processing” state. At 7:34 PM, the payout service confirms settlement; Ravi’s wallet reflects a reduced balance, and a payout receipt appears in the Driver Application.
+
+1.8.3 Safety Incident Narrative
+During a trip in Pune, a rider presses SOS due to an unexpected route deviation caused by road closure. The system displays local emergency contact options, sends a live tracking link to the rider’s trusted contact, and opens a support ticket with the trip context and current location. The driver app receives a safety‑first guidance banner advising to follow suggested detour and to contact support if needed. The support agent views the ticket with the real‑time map, calls the rider through masked calling, and monitors until arrival at the destination. The ticket is closed with a resolution summary that becomes part of the rider’s support history.
+
+1.9 Alignment with Base BRD and Traceability Approach
+This FRS is anchored to the Business Requirements Document titled “document (1) BRD.” The BRD articulates the why and what at a business‑outcome level; this FRS articulates the how at a functional behavior level. Every major capability described in the BRD—same‑gender matching, safety features, payments and payouts, admin oversight, and reporting—has a corresponding functional section with numbered requirements, examples, validation rules, and tables. Traceability is maintained through a consistent identifier scheme, where BRD themes map to FRS sections and each functional requirement is tagged for test case derivation and future change impact analysis.
+
+The following table shows an example mapping between BRD themes and FRS sections for traceability.
+
+Table 1‑12: BRD to FRS Mapping
+| BRD Theme                            | FRS Section Reference                          | Mapping Rationale                                                       |
+|--------------------------------------|-------------------------------------------------|-------------------------------------------------------------------------|
+| Same‑gender match and comfort        | Functional Requirements: Customer Application   | Booking flow, gender capture, and deterministic match filter            |
+| Daily driver withdrawals             | Functional Requirements: Driver Earnings/Payout | Wallet ledger, eligibility, cut‑off, and payout states                  |
+| Safety and privacy                   | Customer and Driver Safety Features             | SOS, trip share, number masking, and secure pickup code                 |
+| Admin control and compliance         | Administrative Panels and Platform Configuration| KYC workflows, document expiry, audit logs, role/permission management  |
+| Transparent pricing and receipts     | Pricing and Payments                            | Estimator, fare breakdown, taxes, and receipt templates                 |
+| Reporting and analytics              | Reporting and Analytics                         | Demand/supply KPIs, cancellations, safety incidents, and financial views|
+
+1.9.1 Requirements Traceability Strategy
+Each functional requirement will be assigned a unique identifier in the format FRS‑SM‑X.Y.Z where X references the major feature group, Y references the subfeature, and Z is a sequence number. Test cases will reference these identifiers to ensure completeness, while change requests will cite impacted identifiers and associated configuration parameters. Audit trails for configuration changes will include the related identifiers to facilitate compliance review.
+
+1.10 Definitions, Acronyms, and Abbreviations
+The FRS adopts the same terminology established in the base BRD to maintain consistency. In particular, the term Same‑Gender Match refers to a rule that pairs riders and drivers who have declared the same gender at onboarding, which the dispatch engine enforces unless explicitly configured otherwise during special operations. Daily Withdrawal refers to a driver‑initiated payout from the driver wallet for the day’s settled earnings within a city‑defined time window and subject to eligibility rules. Secure Pickup Code refers to a short code presented in the rider application that the driver must enter prior to trip start to confirm the correct rider‑vehicle pairing. Number Masking refers to the concealment of real phone numbers during rider‑driver communications, achieved via in‑app chat or telephony masking.
+
+To aid unambiguous interpretation, the following table provides the concise definitions of frequently used terms within this FRS context.
+
+Table 1‑13: Glossary of Key Terms Used in the FRS
+| Term                  | Concise Definition                                                                 | Example Usage in System Text                                                      |
+|-----------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Rider                 | Customer using the Customer Application to book and take rides                      | “Your driver is arriving in 4 minutes.”                                           |
+| Driver                | Supply partner using the Driver Application to accept and complete trips            | “You have earned ₹1,650 today.”                                                   |
+| Same‑Gender Match     | Dispatch rule pairing rider and driver of the same gender                           | “Matched with a female driver for your comfort.”                                  |
+| SOS                   | In‑app safety action that triggers alerts and opens a support case                  | “SOS activated. A support agent is monitoring your trip.”                         |
+| Secure Pickup Code    | Code required to start the trip                                                     | “Please share your 4‑digit pickup code with the driver.”                          |
+| Wallet                | Driver earnings ledger used for daily withdrawal eligibility                        | “Available for withdrawal: ₹1,450.”                                               |
+| Cut‑off Time          | City‑defined time after which payouts are processed in the next window              | “Payout window closed. Your request will be processed tomorrow at 7:30 PM.”       |
+| Masked Communication  | Calls or chats that hide personal phone numbers                                     | “Call connected via secure line.”                                                 |
+| Service Zone          | Geographic area in which booking and trip flows are enabled                         | “Service is currently unavailable at your location.”                              |
+| Audit Log             | Immutable record of configuration and administrative actions                        | “Pricing updated by user ops_admin at 2025‑03‑12 14:05 IST.”                      |
+
+The Document Overview establishes the foundation for the remainder of the FRS. Subsequent sections will present Document Control information and the Purpose statement, followed by detailed functional specifications for the Customer Application, Home Page Features, Administrative Panels, Super Admin Panel, Platform Configuration, Reporting and Analytics, Support Ticket Management, Security and Access Control, Intended Audience and Usage, System Architecture with Technology Stack, and Client Acknowledgment and Approval. Each functional area will include examples, validation rules, input and output schemas where applicable, and tables to support clarity and testability.
+
+3. Purpose
+The purpose of this Functional Requirements Specification is to translate the approved business needs of Rapido SafeMatch into an unambiguous, testable, and implementable description of system behavior. It establishes what the system shall do for riders, drivers, administrators, and finance and support teams, and it defines the end-to-end processes, data structures, and rules that together deliver same‑gender ride matching, a trustworthy trip experience, and daily driver withdrawals. It also establishes acceptance criteria and measurable outcomes to allow objective verification during User Acceptance Testing and subsequent operational monitoring. The document is intentionally comprehensive so that engineering, QA, UX, data, and operations teams can work from a single source of truth without reinterpreting business rules.
+
+The specification focuses on functional behavior observable at the interfaces of the Customer App, Driver App, and Admin Panel. It defines flows for onboarding, verification, ride discovery, gender-based matching, dispatch, trip execution, payments, payouts, support, reporting, and safety operations such as SOS monitoring and number masking. The scope includes configuration features that allow the client to adapt fares, zones, and rules per city while preserving safety and compliance obligations. The text also articulates key assumptions, constraints, and dependencies inherited from the BRD and introduces traceable provisions that can be mapped to test cases and to analytics dashboards to confirm the platform delivers its expected value.
+
+The document intends to align all stakeholders around shared terminology, behaviors, and data contracts to minimize ambiguity. The structure anticipates future growth to new geographies and service categories by making requirements parameterized where practical, while preserving the core promise of same‑gender matching and daily withdrawals. The system’s purpose is not only to implement matching and payments, but to do so with guardrails that reflect real-world constraints, such as variable driver supply, payment gateway latencies, and city-specific regulations on fares and identity checks.
+
+The FRS makes a clear distinction between what is mandatory at launch and what is configurable or phased. For example, secure pickup code, number masking, trip share, and SOS are mandatory, while scheduling, incentives, and localized promo rules may be staged by city. The requirements also include operational support needs such as audit logging, incident workflows, and data retention durations, because these needs materially influence system design and user trust.
+
+The intended outcome of this document is the delivery of a production-ready system that can be verified against objective measures. The following table frames stakeholder-objective alignment to make success measurable and testable.
+
+| Stakeholder | Primary Objective | Requirement Themes | Example KPI and Acceptance Evidence |
+|-------------|-------------------|--------------------|-------------------------------------|
+| Rider       | Safer and more comfortable rides via same‑gender matching, with transparent fares and quick support | Onboarding and profile with gender capture and consent, fare estimate accuracy, trip safety tools, masked communication, easy payments, quick help | At least 95% of new riders complete onboarding in under 90 seconds; 90%+ of trips show a fare estimate within ±5% of final fare when no detours occur; at least 99% of calls and chats are masked without leakage |
+| Driver      | Reliable earnings and daily withdrawals with low overhead and clear guidance | KYC verification, online/offline control, offer screen clarity, navigation support, earnings ledger, on-demand payout with limits, in-app support | At least 90% of eligible daily withdrawal requests are settled within T+0 to T+1 hours under normal bank hours; less than 2% of trip offers expire without being shown due to app delays |
+| Operations Admin | Visibility and control across users, trips, pricing, payouts, and safety | Admin dashboards, KYC workflow, trip monitor, surge config, refund and payout approvals, audit logs | All admin actions on fares and user status recorded with actor, timestamp, and reason; ability to locate any trip within 2 seconds using trip ID or phone hash |
+| Finance     | Accurate settlement and reconciliation with transparent fees | Payment collection, refund calculation, payout ledger, bank file generation, dispute workflows | End-of-day reconciliation variance under 0.2% of gross value; 100% of bank payouts traceable to ledger entries |
+| Compliance and Safety | Risk mitigation through KYC, fraud checks, and incident handling | Document verification, SOS escalation, number masking, fraud detection flags | 100% of driver accounts have approved KYC before first trip; SOS cases are acknowledged in under 60 seconds during staffed hours |
+
+The document explicitly defines what is within and outside scope for the initial release to prevent confusion and to organize work around the most critical objectives. The following scope matrix clarifies this boundary while providing rationale to support planning and trade‑off decisions.
+
+| Area | In Scope for Initial Release | Out of Scope for Initial Release | Rationale |
+|------|------------------------------|----------------------------------|-----------|
+| Same‑gender matching | Included with customer gender capture and consent; driver gender set during KYC | Non-binary matching policies beyond stated options at launch | Initial design focuses on binary choice with opt-in; inclusive expansions require additional policy and UX research |
+| Ride types | Single category motorbike or car based on client confirmation; configurable in admin | Multi-stop rides, pooling, package or rental categories | Base operations must stabilize first; multi-stop and pooling add significant dispatch complexity |
+| Payments | UPI, card, wallet, cash; refunds to source where applicable | Co-branded cards or buy-now-pay-later | Payment partner onboarding prioritizes high-coverage methods |
+| Payouts | Daily withdrawals to bank accounts via supported payout rails | Crypto payouts or third-party wallets not licensed in target markets | Compliance and banking readiness drive choices |
+| Safety features | SOS, number masking, trip share, secure code start | Integrated hardware panic buttons | Software-first approach delivers fast safety value |
+| Scheduling | Schedule later within agreed windows | Subscription or recurring bookings | Early focus on on-demand and simple scheduling reduces risk |
+| Support | In-app help, FAQ, chat/callback, ticketing | AI voice bots | Live channels and structured tickets are sufficient at launch |
+
+The purpose is further refined by success criteria that are both measurable at go‑live and operationally trackable. The platform is expected to reduce rider cancellations linked to discomfort or safety concerns and to improve driver retention by providing predictable cash flow. The following table maps success criteria to observable analytics.
+
+| Success Criterion | Measurable Target | Measurement Method | Example Baseline and Expected Outcome |
+|-------------------|-------------------|--------------------|---------------------------------------|
+| Safer ride perception | Improvement of rider safety sentiment NPS by at least 15 points within 90 days | Post-ride surveys tagged by gender match | Baseline 45; target 60+ after stabilization |
+| Reduced cancellations | Rider-initiated cancellations before pickup reduced by 20% in areas with available same-gender supply | Cancellation event analytics segmented by reason code | Baseline 12% zone average; target 9.6% or better |
+| Fast driver payouts | 90% of eligible daily withdrawal requests settled in under 60 minutes during banking hours | Payout ledger timestamps vs bank confirmation | Baseline not applicable; target achieved by week two |
+| Support responsiveness | 80% of tickets auto-classified and routed with first response under 5 minutes during staffed hours | Ticket system telemetry | Baseline not applicable; target after training and SOP upload |
+
+The system shall operate under explicit assumptions and constraints which influence how requirements are interpreted. Assumptions include availability of payment, payout, map, and SMS providers, and that same‑gender matching is acceptable as a user preference within target jurisdictions. Constraints include adherence to data protection rules, city-by-city transport regulations, and the operational cut‑off times of banking partners. The following table compiles these forces so downstream teams can factor them into design and planning.
+
+| Category | Statement | Impact on Requirements |
+|---------|-----------|------------------------|
+| Assumption | Payment gateway provides UPI intent and collect flows, cards, and major wallets | Payment orchestration must support fallback logic between methods |
+| Assumption | Bank partner supports instant payouts during specified hours with per-transaction and daily limits | Payout logic must enforce per-driver and per-day caps and display expected settlement window |
+| Constraint | Local transport rules may set minimum fares or limit surge pricing | Fare engine must support floor prices and configurable surge caps per city and hour |
+| Constraint | Data protection laws require number masking and restricted access to KYC | Communication and admin features must enforce masking and access controls with audit logs |
+| Dependency | Map provider supports live traffic and ETA APIs | ETA and route reliability is bounded by provider SLAs; app must provide graceful degradation when unavailable |
+
+The purpose of documenting examples is to expose how requirements are expected to behave under realistic conditions. Consider a late evening office commute scenario where a female rider prefers a female driver. The system captures gender preference on profile creation, applies the same‑gender rule in search, and expands the radius progressively while keeping the rider informed with predicted wait times and the option to schedule later if no match is found. When a match occurs, the rider sees masked contact methods, a secure pickup code is generated, and the in‑trip screen keeps SOS always accessible. After trip completion, the rider pays using UPI, receives a receipt within seconds, and can review her experience. In parallel, the driver sees the trip earnings hit the in‑app ledger immediately and requests a same‑day withdrawal that respects the configured limit. The admin sees all of this reflected in the operations console with a traceable audit of fare, payout, and any support interactions.
+
+To ensure common understanding of terms used throughout, the FRS inherits the glossary from the BRD and adds system‑oriented clarifications where behaviors depend on specific data attributes. The following table adds precision where functional rules depend on definitions.
+
+| Term | System-Oriented Clarification | Example and Behavioral Consequence |
+|------|-------------------------------|------------------------------------|
+| Gender preference | A rider or driver profile attribute used exclusively for matching; stored as explicit consented data | If preference is set to female for rider and driver, cross‑match with male drivers is not permitted unless rider explicitly overrides at booking time where allowed |
+| Secure pickup code | A short code displayed to the rider and entered by the driver to start meter | Trip cannot start until the correct code is entered or until a policy‑based override is approved in the app with justification |
+| Eligible earnings | Sum of completed trips net of platform fees and pending adjustments that are available for withdrawal | Withdrawal requests cannot exceed eligible earnings minus holds or disputes |
+
+Finally, the purpose includes specifying document conventions such as currency, timestamps, and zones because they shape functional behavior. All monetary values shall display in the local currency configured per city, stored with currency code and minor units to avoid rounding ambiguity. All timestamps shall be stored in UTC with display localized to the user’s device time zone, and the system shall include daylight saving considerations for cities where applicable. Coordinates shall be in WGS84, and phone numbers shall be stored and displayed in E.164 where possible with regional masking policy applied consistently.
+
+4. Functional Requirements
+The functional requirements describe the observable behavior of the platform across the Customer App, Driver App, and Admin Panel as well as the platform services that orchestrate matching, pricing, payments, payouts, safety, support, and analytics. The description follows the natural life cycle of a user and a trip, with explicit statements of what the system shall do. Each behavior is bound to business rules and data definitions so that QA can form acceptance tests and engineering can design services, APIs, and data stores accordingly.
+
+The system shall support comprehensive onboarding for riders and drivers with friction-minimized verification. A rider shall be able to register with mobile OTP, set preferred language from the configured set, and provide consent for the capture and use of gender preference for same‑gender matching. At minimum, the rider profile shall include name, mobile number hash, gender preference flag, default payment method, and saved places. A driver shall be able to register with mobile OTP, complete KYC by uploading required documents, submit vehicle details, and set gender. The driver shall not receive trip offers until KYC is approved. The admin shall be able to review KYC in a queue, approve or reject with reason, and request resubmission when necessary. The system shall prevent any KYC document from being edited after approval without creating a new version and shall store the old one for audit with retention policies.
+
+The matching behavior shall implement same‑gender rules by default while supporting clear communication when no match is available. When a rider requests a ride, the system shall identify the service category, pickup and drop points, and show a fare estimate. Upon confirmation, the system shall search for drivers whose gender attribute matches the rider’s gender preference and who are online, within the service zone, and within the search radius. The search radius shall expand progressively within policy limits if no suitable drivers are found, and the system shall estimate wait times at each expansion. If the system cannot find a match within the maximum radius or time, it shall present the rider with options to retry, adjust pickup, or schedule later. The system shall never match a rider and a driver of different genders unless the rider explicitly overrides the preference for this booking where such override is permitted by policy, and such overrides shall be logged with a reason.
+
+The following table defines the core state machine for a trip so that all apps and services apply consistent logic.
+
+| Trip State | Entry Condition | Allowed Transitions | Required Data and Rules |
+|------------|-----------------|---------------------|-------------------------|
+| Requested | Rider submitted a request with fare estimate and route | Searching, Cancelled by Rider | Request ID, pickup, drop, rider profile, payment preference; cancellation possible with configured policy before assignment |
+| Searching | Dispatch attempts to find a driver matching gender, proximity, and availability | Offered, No Driver Found, Cancelled by Rider | Progressive radius logic with timeouts; retry policy; notify rider of ETA bands |
+| Offered | Trip offer delivered to one or more eligible drivers | Accepted by Driver, Expired Offer, Cancelled by Rider | Offer includes pickup distance, fare, rider gender preference indicator; expiry timer enforces prompt response |
+| Assigned | A driver has accepted; rider is notified | Driver Arriving, Cancelled by Driver, Cancelled by System | Masked contact channels enabled; secure pickup code generated; wait time grace policy armed |
+| Driver Arriving | Driver en route to pickup | Arrived, Cancelled by Rider (with policy), Cancelled by Driver | ETA updates; in-app chat available; wait time not started yet |
+| Arrived | Driver has reached pickup | Started, Cancelled with Wait Fee Rules | Wait time grace counter starts; policy defines rider and driver cancellation fee logic |
+| Started | Secure pickup code entered by driver and validated | In Trip, Cancelled by System (only for safety override) | GPS lock required; masking persists; route guidance activated |
+| In Trip | Driver moving towards drop | Completed, Rerouted | Mid-trip changes allowed subject to policy; fare recalculation rules documented |
+| Completed | Driver pressed end trip and system validated drop proximity | Payment Pending, Paid, Disputed | Fare and receipt generated; rating prompts displayed; disputes open a ticket |
+| No Driver Found | Search exhausted policy limits | Retry, Schedule Later | Rider receives explanatory message and options |
+| Cancelled by Rider | Rider cancelled per policy | Settlement, Closed | Fee if applicable; driver compensation if rules apply |
+| Cancelled by Driver | Driver cancelled per policy | Re-Search, Closed | Re-dispatch if possible, otherwise rider options |
+| Cancelled by System | System ended trip for safety or policy violation | Closed | Admin review required with audit note |
+
+The pricing and fare calculation shall be transparent and predictable for users while allowing the business to configure city-specific rules. The fare engine shall calculate estimates using base fare, per‑kilometer, per‑minute, and surge modifiers with city and time-of-day rules. Taxes and fees shall be parameterized. The system shall display an estimate range when traffic conditions or data uncertainty warrant it and shall lock the fare at trip end using measured distance and time adjusted for permissible detours and stops. The following example illustrates fare computation in a city with dynamic pricing and a minimum fare constraint.
+
+| Parameter | Sample Value | Computation Notes |
+|-----------|--------------|-------------------|
+| Base fare | ₹35.00 | City A base |
+| Distance fare | ₹10/km | Charged for measured distance minus pickup-to-start adjustment if configured |
+| Time fare | ₹1.5/min | Charged for duration from Start to End excluding long stationary waits beyond grace rules |
+| Surge multiplier | 1.2x | Applied to sum of base, distance, and time before tax |
+| Minimum fare | ₹60.00 | Floor applied after surge but before tax if applicable |
+| Tax | 5% | Applied to subtotal after surge; include round-off rules |
+
+If a rider travels 7.0 km in 22 minutes during surge conditions, the pre-tax subtotal is base plus distance plus time brought to 35 + 70 + 33 = 138, then multiplied by 1.2 to 165.6, and then uplifted to at least the minimum if necessary. With tax at 5%, the final total becomes 173.88 rounded per currency rules. The receipt shall itemize each component including surge indication and tax.
+
+The system shall enforce secure pickup via a short numeric code presented to the rider upon assignment and required by the driver to start the trip. The driver app shall validate the code online, and if offline, shall display an offline start prohibition with help guidance. An override shall be available to the driver only through a guided flow when rider presents inability to provide the code, and this flow shall record a voice note or typed justification for admin review. The override policy can be disabled per city.
+
+The communication features shall provide masked calling and in-app chat between rider and driver from assignment through a configurable period after trip completion. Calls shall be routed through the telephony partner using session tokens tied to the trip ID and shall expire automatically. Chat content shall be retained for a defined period for dispute resolution, with privacy controls preventing exposure beyond authorized support staff.
+
+The payments flows shall cover cash and digital methods with clear fallback logic. For digital methods, the rider may pay through UPI collect, UPI intent, saved card, or wallet. If the primary method fails, the system shall prompt a retry and provide alternate methods without losing the transaction context. For cash trips, the driver shall confirm cash collected, and the system shall reconcile this at settlement. Refunds shall be processed to source where policy dictates and shall be recorded against the trip in the ledger with clear status states such as requested, approved, initiated, succeeded, and failed. The payments ledger shall be the single source of truth for monetary events attached to trips.
+
+The following table lists payment method support and expected behaviors to ensure consistent experiences across channels.
+
+| Method | Initiation Point | Offline Tolerance | Failure Handling | Receipt Behavior |
+|--------|-------------------|-------------------|------------------|------------------|
+| UPI Collect | App prompts rider; gateway sends collect request | Low; requires network | Retry with timeout; option to switch to cash or another method | Receipt issued upon success; pending status shown until confirmation |
+| UPI Intent | App deep-links to UPI app with payload | Medium; user may complete even with brief network loss | Fallback to collect or card if UPI app returns error | Receipt issued once callback confirms success |
+| Card | App uses tokenized card via gateway | Low; requires network | Retry with different card; suggest UPI if available | Receipt on authorization and capture |
+| Wallet | App calls wallet SDK or gateway | Low | Fallback to UPI or card | Receipt after wallet confirms transfer |
+| Cash | Driver collects physically | High; record stored locally until sync | Sync required before driver goes offline for the day | Receipt created immediately with cash indicator |
+
+The system shall maintain a driver earnings ledger and support daily withdrawal requests subject to configurable constraints. Eligible earnings are computed from completed trips net of platform fees and adjustments. Drivers shall see their available-to-withdraw amount, any holds due to unresolved disputes or suspected fraud, and the daily and per-transaction limits. Upon request, the payout engine shall validate limits, create a payout record, and submit to the bank partner. Status of each payout shall flow through created, submitted, in_progress, succeeded, or failed. In case of failure, the system shall notify the driver, return the amount to the available balance, and propose next steps such as updating bank details. The following table demonstrates sample limits and typical timelines to communicate expectations.
+
+| Limit Type | Sample Value | Enforcement Rule | User Communication |
+|------------|--------------|------------------|--------------------|
+| Per transaction minimum | ₹200 | Requests below are rejected with explanation | Show minimum threshold on withdrawal screen |
+| Per transaction maximum | ₹5,000 | Requests above are capped or split if policy allows | Show maximum and auto-split confirmation if enabled |
+| Daily cumulative cap | ₹10,000 | Sum of same-day payouts must not exceed cap | Show remaining limit after each payout |
+| Banking hours | 07:00–22:00 local | Instant rails outside hours may degrade to next-window settlement | Show expected settlement window dynamically |
+
+Safety features shall be present and pervasive throughout the experience. The rider app shall show SOS prominently during the trip, allowing a one-tap action to notify local contacts and optionally the local helpline. The platform shall generate a secure live tracking link that the rider can share with trusted contacts and shall record when the link was accessed. The driver app shall include an SOS action that connects to the driver helpline and records an incident ticket. The admin panel shall include a safety console where SOS alerts appear with trip context, rider and driver identities, and map location so that staff can follow an escalation protocol, annotate the incident, and close it with outcomes. All safety actions shall be auditable with timestamps and staff identifiers.
+
+Support and dispute handling shall be first-class features tied to trips and payouts. The rider and driver apps shall provide a help center where users can browse FAQs and escalate to chat or callback. When a ticket is created, it shall be categorized automatically by policy rules and the user’s intent, enriched with context such as trip ID, payment status, and location, and routed to an appropriate queue. The system shall support SLAs per category and shall display expected response times to users. When a dispute impacts fare or payout, the ticket shall be tied to adjustments in the ledger to keep financial records consistent.
+
+The data model that supports these behaviors shall be normalized around core entities with explicit relationships and keys. The following table outlines principal entities and selected attributes so that both application and analytics layers adopt consistent definitions.
+
+| Entity | Key Attributes | Relationship Summary |
+|--------|----------------|----------------------|
+| Rider | rider_id, name, phone_hash, gender_preference, consent_timestamp, default_payment_method, saved_places[] | Has many trips, payments, tickets; one-to-many with devices |
+| Driver | driver_id, name, phone_hash, gender, kyc_status, vehicle_id, online_status | Has one vehicle, many trips, earnings ledger, payouts, tickets |
+| Vehicle | vehicle_id, type, make, model, plate, registration_expiry | Belongs to driver; used for compliance checks |
+| Trip | trip_id, rider_id, driver_id, pickup_latlng, drop_latlng, requested_at, assigned_at, started_at, ended_at, status, route_polyline | References fare, payment, and safety events; influences driver earnings |
+| Fare | fare_id, trip_id, base, distance_component, time_component, surge_multiplier, taxes, total, currency | Child of trip; immutable after generation except via adjustment entries |
+| Payment | payment_id, trip_id, method, amount, status, gateway_ref, initiated_at, completed_at | One per trip per method; refunds create linked negative entries |
+| LedgerEntry | entry_id, subject_type (trip/payout/adjustment), subject_id, amount, direction, created_at | Source of truth for earnings and settlements |
+| Payout | payout_id, driver_id, amount, status, bank_ref, initiated_at, settled_at | Generated from ledger; influences driver available balance |
+| KycDocument | doc_id, driver_id, type, number, expiry, image_ref, status | Versioned on update; audit trail maintained |
+| Ticket | ticket_id, user_type, user_id, category, priority, status, sla_due_at | Links to trip or payout as context; contains conversation trail |
+| CityZone | zone_id, city, polygon, active | Used for service eligibility and pricing |
+| PricingRule | rule_id, zone_id, base, per_km, per_min, surge_cap, min_fare, tax_rate, effective_start, effective_end | Applied at search and settlement |
+| AuditLog | log_id, actor_type, actor_id, action, object_type, object_id, timestamp | Used to track sensitive actions |
+
+Integration with external services is essential for OTP, maps, payments, payouts, and masked calls. The system shall abstract these integrations behind stable internal interfaces to allow supplier changes without major app updates. The following table summarizes required external capabilities and expected SLA influences.
+
+| Integration | Primary Capability | Expected SLA Consideration | Fallback Behavior |
+|-------------|--------------------|----------------------------|-------------------|
+| SMS/OTP | Verify mobile number via OTP | Delivery within seconds; rare delays during peak | Allow single retry and voice call fallback where supported |
+| Maps | Geocoding, routing, ETA, live traffic | Occasional routing failures in dense areas | Offer alternate route and disclose degraded ETA confidence |
+| Payment Gateway | UPI, cards, wallets | High availability; maintenance windows | Switch method and cache intent for later retry |
+| Bank Payout | Real-time payouts | Dependent on banking hours and rails | Queue requests with user-facing ETA and reversal on failure |
+| Telephony | Number masking and bridged calling | Call setup within a few seconds | Retry with a second masked session; fall back to in-app chat |
+
+Internationalization and accessibility are treated as system behaviors, not merely UI polish. The apps shall display content in the user’s selected language with consistent right‑to‑left or left‑to‑right behavior as appropriate. Text alternatives and sufficient contrasts shall be provided to comply with accessibility guidelines, and actionable elements such as SOS and end trip shall be large enough to minimize accidental taps on small screens. VoiceOver and TalkBack hints shall be added to critical controls so that visually impaired users can use the system safely, specifically on the safety and payments screens.
+
+Content management for FAQs, policies, and city-specific notices shall be served from a backend CMS to allow non‑technical staff to update help articles and policy text without releasing app updates. The apps shall cache content for offline access and display last updated timestamps to enhance trustworthiness. Where laws require it, policy acknowledgments shall be displayed to drivers during KYC and to riders at first use, and acceptance shall be recorded with device fingerprint and IP.
+
+Operational analytics and reporting are tightly coupled to functional behaviors to ensure the business can steer the platform day to day. For every critical event such as trip requested, driver assigned, trip started, payment succeeded, payout initiated, SOS triggered, and ticket created, the system shall emit structured telemetry with unique IDs that allow reconstruction of user journeys and financial flows. Anomalies such as unusually high cancellation rates in a zone or payout failures at a bank partner shall trigger configured alerts for operational staff.
+
+The following example demonstrates a fully worked end‑to‑end ride including core events and data points that are necessary for verification and audit.
+
+A rider opens the app at 21:14, selects her office as drop, and sees an estimated fare of ₹170–₹185 with an ETA of 6–8 minutes. She confirms, and the dispatch begins searching for a female driver within 1.2 km. No match occurs in 20 seconds, so the radius expands to 1.8 km and matches a female driver seven minutes away. The driver accepts at 21:15, and the rider sees the masked phone contact with the secure pickup code “4821.” As the driver arrives at 21:22, the rider enters the vehicle, and the driver inputs the code; the trip starts at 21:23. The trip covers 6.6 km in 18 minutes. The driver ends the trip at 21:41, and the app computes the fare at ₹174. The rider pays via UPI intent and receives a receipt in under 10 seconds. The driver sees earnings updated immediately and requests a ₹500 withdrawal at 21:50, which is confirmed settled at 22:12. All events are captured with IDs and timestamps, and the admin can trace the complete flow from the operations console with audit logs for masked calls and payout settlement.
+
+The system shall also define error and exception handling with explicit responses to preserve trust and reduce support burden. If the payment gateway returns an indeterminate status, the app shall display a pending message, provide reassurance that duplicate charges are not expected, and continue to poll in the background. If GPS quality drops below an acceptable threshold during a trip, the driver app shall prompt the driver to move to an open area and temporarily fall back to network triangulation; if conditions persist, the app shall log a degraded tracking incident automatically for potential fare adjustment.
+
+Data retention and privacy behaviors are functional in nature and must be encoded in workflows. Chat transcripts shall be retained for a configurable period, such as 90 days, after which they are purged unless attached to an open dispute. KYC documents shall be retained for the period required by local laws and then archived or securely deleted. Location logs necessary for receipts and compliance shall be retained according to policy, and data subjects shall be able to request deletion of personal data as permitted by law, with systematic anonymization of trip records such that analytics remain viable.
+
+The cumulative effect of these functional requirements is to define a coherent, safe, and financially trustworthy ride‑hailing platform specialized for same‑gender matching and daily driver withdrawals. The tables and narratives above define observable outcomes, data artifacts, and flows that can be turned into API contracts, UI specifications, test cases, and operational playbooks. Subsequent sections of this document will break down administrative and supervisory controls and analytics in deeper detail while maintaining the same emphasis on verifiable, end-to-end behavior.
+
+5. Platform Configuration
+
+The platform configuration defines how Rapido SafeMatch behaves across cities, zones, user cohorts, and time windows. It centralizes business rules, pricing, matching parameters, safety settings, payout policies, language and template libraries, and feature switches in a single, governed layer. Business users with the appropriate permissions will be able to author changes, preview them in a staging environment, and promote those changes to production after review and approval. The configuration service is designed to be auditable, versioned, and reversible so that unintended impacts can be mitigated quickly with minimal operational disruption. In production, configuration reads are cached at the edge and propagated within a low-latency target so that rider and driver experiences reflect approved changes within a predictable window.
+
+The scope of configuration covers tenant and environment setup, city and service zone metadata, dispatch and matching rules including gender match policies, pricing engines and surcharge logic, payment methods and refund behaviors, driver payout policies including daily withdrawal controls, KYC document requirements and expiry reminders, safety mechanisms such as SOS routing and contact lists, privacy defaults like number masking behavior, communications templates for push, SMS, and email, promotion and coupon rules, operational thresholds and soft block criteria, and data retention standards. Configuration values are strictly typed and validated for range and dependency constraints. For example, a night surcharge window cannot overlap the maintenance blackout window, and a same‑gender matching requirement cannot be disabled without an explicit policy flag and a blackout on cross‑gender fallback.
+
+The city and zone configuration section specifies which cities are live, which polygons constitute service areas, and which vehicle categories are allowed in each zone. Each polygon is stored as a list of coordinates with a named version so that earlier shapes can be referenced for audits and analytics. To support partial rollouts such as a day‑one central business district launch, each zone may have its own pricing, dispatch radius, cancellation grace time, and pickup waiting rules. The configuration supports descriptive metadata such as a plain‑language zone name shown to operators and an internal code used by the pricing and dispatch engines.
+
+The dispatch configuration defines how riders are matched with drivers in a way that prioritizes the same‑gender experience while optimizing for wait time and fulfillment. The platform enforces same‑gender matching as a mandatory constraint unless a city or zone explicitly allows a different configuration for specific regulated use cases such as escort trips initiated by verified guardians. Search radii expand in time‑boxed waves, for example a first wave within a shorter radius and a second wave with a longer radius, with offer time‑to‑live values tuned to reduce idle holds and ghost offers. The configuration also controls driver offer sequencing logic, whether it is nearest‑first, quality‑weighted, or incentive‑weighted, and whether offers are stacked for scheduled trips. Parameters also define pickup waiting behavior including free grace periods and chargeable increments, secure pickup code enforcement at start, and chat or call timeouts before offer expiry.
+
+The pricing configuration is expressed as layered rules that can be combined and scheduled. A base fare is combined with distance and time charges, a minimum fare, taxes, and per‑zone surcharges such as airport access or toll proxies. A city may define peak windows with multiplicative or additive surcharges, and may restrict surge caps by regulation. The system allows different rounding rules for rider receipts and driver earnings so that the business can present friendly price points such as round rupees while preserving accurate accounting in the ledger. Cancellation fee policies are configurable, including the different point‑in‑flow triggers such as cancellation before driver acceptance, cancellation after acceptance but before arrival, and cancellation after grace time at pickup. Wait time fees can be set per minute after grace, with separate caps for cash and digital fare contexts to avoid end‑of‑trip disputes.
+
+Payment and payout configurations govern which rider payment methods are enabled per city and per user cohort, whether instant UPI, cards, wallets, or cash are allowed, and in what order methods should be suggested in the checkout sheet. Refund timelines, automatic retry behavior for failed payments, partial capture for scheduled rides, and tip handling are all addressed through configuration. For drivers, daily withdrawal policies specify minimum balances, daily caps, cut‑off windows for same‑day processing, payout fees borne by whom, and fallback rails if the primary banking partner is down. Payout batching windows and reconciliation cut‑offs are defined to ensure books match the settlement status. When a payout is pending due to a compliance hold, the configuration can define the banner copy shown to the driver and a link to required actions.
+
+KYC and compliance configuration establishes which document types are required for driver onboarding in each city, which expiries are enforced, what validation logic is used for document numbers, and what constitutes a soft block versus a hard block. A city may require a commercial badge, a vehicle fitness certificate, or a police verification letter; the platform allows these to be modeled as mandatory, optional, or time‑bound deferrals with an expiry grace period and automated reminders. The same configuration controls the number of failed attempts allowed for document OCR and selfie liveness checks before a manual review is triggered. In the customer application, identity proof is not required for basic use, but higher‑risk scenarios such as corporate accounts or scheduled night rides may request optional identity confirmation; such policies are defined here.
+
+Safety and privacy configuration governs number masking behavior, SOS routing destinations, and secure pickup code format. Masked calls are routed via the configured telephony partner with a time‑boxed window to avoid open numbers outside trip contexts. SOS taps can be configured to dial local emergency numbers, notify an internal safety desk, and share live trip links with trusted contacts defined by the rider. The secure pickup code length and format are defined to balance usability and security, for example a four‑digit numeric code for high adoption and low friction, or a six‑character alphanumeric code where policy demands it.
+
+Communications templates are managed in a library with language, channel, and version metadata. Business users can edit push, SMS, and email templates with placeholders for dynamic values such as rider name, driver name, ETA, fare estimate, and ticket identifiers. Templates are associated with triggers such as trip assigned, driver arriving, payment failed, payout processed, document expiring, and safety alert closed. The configuration allows channel fallbacks so that if push is disabled for a rider, an SMS is sent with a shorter fallback copy. Rate limits ensure that users are not spammed, and a quiet‑hours setting suppresses non‑critical notifications at night.
+
+Promotions and coupon rules are defined with targeting attributes, budgets, validity windows, and redemption constraints. The platform supports flat and percentage discounts, minimum fare thresholds, first‑trip welcome credits, driver bonuses for completing a series of trips, and refunds in the form of wallet cashbacks. Fraud controls such as device or payment instrument repeat misuse triggers are expressed within the same rule engine so that redemption is cancelled or flagged when predefined patterns occur.
+
+Operational thresholds and quality rules are modeled as configuration so that the business can respond to behaviors without code changes. Acceptance rate expectations, cancellation penalties, trip rating thresholds for quality flags, and soft block criteria are defined per city and vehicle category. For example, a driver with a sustained low acceptance rate over a defined number of offers may be prompted with coaching content and temporarily de‑prioritized in offer queues. The thresholds for these states and the remediation flows are configured here.
+
+Data retention and privacy configuration defines how long PII is retained, how phone numbers are salted or tokenized for analytics, and when location traces are downsampled for research purposes. The configuration also controls anonymization for exported reports and the masking of sensitive fields for support agents in lower roles.
+
+The following table illustrates a representative subset of configuration keys with realistic values for an initial launch in Bengaluru and Hyderabad. The table omits secrets and internal identifiers while demonstrating the structure and granularity expected in production.
+
+| Config Key | Scope | Value | Effective From | Effective To | Status | Notes |
+|------------|-------|-------|----------------|--------------|--------|-------|
+| city.enabled | City=Bengaluru | true | 2025-01-01 00:00 IST | null | Active | City live in production |
+| city.enabled | City=Hyderabad | true | 2025-02-01 00:00 IST | null | Scheduled | Staged for go‑live |
+| zone.polygons | City=Bengaluru, Zone=CBD | [[12.975,77.603],[12.987,77.609],[12.993,77.596]] | 2025-01-01 00:00 IST | null | Active | Simplified polygon for example |
+| dispatch.same_gender_required | City=Bengaluru | true | 2025-01-01 00:00 IST | null | Active | Mandatory policy |
+| dispatch.search_radii_m | City=Bengaluru | 1200, 2200, 3500 | 2025-01-01 00:00 IST | null | Active | Expansion waves at 0–10–20 seconds |
+| dispatch.offer_ttl_s | City=Bengaluru | 12 | 2025-01-01 00:00 IST | null | Active | Driver has 12 seconds to accept |
+| pricing.base_fare | City=Bengaluru, Category=Bike | 25.00 INR | 2025-01-01 00:00 IST | null | Active | Base boarding charge |
+| pricing.per_km | City=Bengaluru, Category=Bike | 9.00 INR | 2025-01-01 00:00 IST | null | Active | Distance component |
+| pricing.per_min | City=Bengaluru, Category=Bike | 1.50 INR | 2025-01-01 00:00 IST | null | Active | Time component |
+| pricing.minimum_fare | City=Bengaluru, Category=Bike | 35.00 INR | 2025-01-01 00:00 IST | null | Active | Minimum charged to rider |
+| pricing.night_surcharge_multiplier | City=Bengaluru | 1.15 | 2025-01-01 22:00 IST | 2025-01-02 05:00 IST | Recurs | Applied nightly, bounded by caps |
+| cancellation.grace_minutes | City=Bengaluru | 4 | 2025-01-01 00:00 IST | null | Active | Free wait time at pickup |
+| cancellation.after_arrival_fee | City=Bengaluru, Category=Bike | 15.00 INR | 2025-01-01 00:00 IST | null | Active | Fee if rider cancels after arrival and grace |
+| payment.methods_enabled | City=Bengaluru | UPI,CARD,CASH | 2025-01-01 00:00 IST | null | Active | Order of suggestion: UPI, Card, Cash |
+| payout.daily_withdrawal_min | Country=IN | 200.00 INR | 2025-01-01 00:00 IST | null | Active | Minimum amount per withdrawal |
+| payout.daily_withdrawal_cap | Country=IN | 3000.00 INR | 2025-01-01 00:00 IST | null | Active | Daily cap per driver |
+| payout.cutoff_window | Country=IN | 06:00–22:00 local | 2025-01-01 00:00 IST | null | Active | Same‑day processing hours |
+| kyc.required_docs | City=Bengaluru, Category=Bike | DL, Aadhaar, RC | 2025-01-01 00:00 IST | null | Active | Driving Licence, Aadhaar, Vehicle RC |
+| safety.secure_pickup_code_format | Global | 4‑digit numeric | 2025-01-01 00:00 IST | null | Active | Code displayed in both apps |
+| privacy.number_masking_window | Global | Trip‑assigned to Trip‑closed + 30 min | 2025-01-01 00:00 IST | null | Active | Calls allowed only in that window |
+| communications.template.trip_assigned.push | Locale=en-IN | “Your driver {{driver_name}} will arrive in {{eta_min}} min.” | 2025-01-01 00:00 IST | null | Active | Variables validated on publish |
+| promo.first_trip_flat | City=Bengaluru | Flat 30 INR off, min fare 60 INR, budget 1,000,000 INR | 2025-01-05 00:00 IST | 2025-02-05 23:59 IST | Active | New‑user acquisition |
+| quality.acceptance_rate_threshold | City=Bengaluru | 65% rolling 24 hours | 2025-01-01 00:00 IST | null | Active | Below threshold triggers nudge |
+
+To illustrate the interplay of dispatch and pricing configuration under real‑world conditions, consider a rainy weekday evening in the central business district of Bengaluru. The demand spike crosses the configured threshold for dynamic pricing activation. The surge multiplier remains bounded by city caps and is applied only after riders are notified of the updated estimate, while drivers see a clear indication of the surge zone in the Driver App. Dispatch expands through configured search radii with shorter offer timeouts to avoid decision lags. Because same‑gender matching is mandatory, the system continues to broaden the radius in waves within the service zone; if supply remains constrained, the rider is presented with options to schedule a later pickup rather than relaxing gender matching. The pricing table below shows how a three‑kilometer, eight‑minute trip is calculated during this window.
+
+| Component | Rule | Value |
+|----------|------|-------|
+| Base fare | Fixed | 25.00 INR |
+| Distance charge | 3.0 km × 9.00 INR/km | 27.00 INR |
+| Time charge | 8 min × 1.50 INR/min | 12.00 INR |
+| Subtotal | Sum | 64.00 INR |
+| Night surcharge | 15% multiplier if 22:00–05:00; not applicable at 19:10 | 0.00 INR |
+| Dynamic pricing | Surge cap at 1.25; applied at 1.20 for zone load | 12.80 INR |
+| Taxes | Included in line items as per local rules | 0.00 INR (example inclusive pricing) |
+| Total before promo | Subtotal × surge | 76.80 INR |
+| Promo | First‑trip flat 30 INR off; min fare 60 applies; rider not first‑trip, no promo | 0.00 INR |
+| Rounded total | Round to nearest rupee | 77.00 INR |
+
+A similar level of specificity applies to payout configuration. A driver completing five trips and accruing gross earnings of 1,320 INR before platform fees requests a withdrawal at 20:30 local time. The configuration allows same‑day processing until 22:00, so the request is accepted and placed in the next banking batch. The platform fee and applicable taxes are deducted per policy, and the net becomes available. If the daily cap is reached, the request is queued for next‑day processing and the driver is shown a clear message based on the communications template tied to the payout hold event. The following table demonstrates a payout calculation under typical settings.
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Gross trip earnings | 1,320.00 INR | Sum of fare shares and tips |
+| Platform commission | 10% of gross = 132.00 INR | Configurable by city and category |
+| TDS or withholding | 1% of gross = 13.20 INR | Example withholding, if applicable |
+| Net payable before fees | 1,174.80 INR | Gross minus commission and withholding |
+| Payout fee | 5.00 INR | Flat fee charged per withdrawal |
+| Withdrawal request | 900.00 INR | Within daily cap and above minimum |
+| Net to bank | 895.00 INR | Requested amount minus payout fee |
+| Balance retained | 279.80 INR | Remaining for future withdrawal |
+
+The configuration lifecycle follows a draft, review, approve, and publish workflow. A change author prepares a draft with clear descriptions and effective windows, runs validation checks for conflicts and dependencies, and requests review from an approver defined by role and region. Upon approval, the change is published to staging for smoke testing where synthetic trips verify rule behavior. After sign‑off, the change is scheduled for production with rollback metadata captured. An audit log maintains an immutable record of every change with author, reviewer, timestamp, and before‑after deltas. A simplified representation of the audit log is shown here.
+
+| Change ID | Timestamp | User | Scope | Key | Old Value | New Value | Status |
+|-----------|-----------|------|-------|-----|-----------|-----------|--------|
+| CFG‑2025‑00071 | 2025-01-12 11:05 IST | ops_manager_ka | City=Bengaluru | pricing.per_km | 8.50 INR | 9.00 INR | Approved |
+| CFG‑2025‑00072 | 2025-01-12 11:30 IST | ops_manager_ka | City=Bengaluru | cancellation.grace_minutes | 5 | 4 | Approved |
+| CFG‑2025‑00073 | 2025-01-12 12:15 IST | safety_lead | Global | safety.secure_pickup_code_format | 4‑digit numeric | 6‑digit numeric | Rejected |
+| CFG‑2025‑00074 | 2025-01-13 09:45 IST | marketing_hyd | City=Hyderabad | promo.first_trip_flat | null | Flat 25 INR off | Scheduled |
+
+A practical example consolidates multiple layers of configuration. A new city launch in Hyderabad is staged with city.enable set to true on the launch date, two zones created for the technology corridor and the old city, and pricing tuned lower for bikes in the old city to stimulate adoption. Payment methods exclude cash for the pilot window to ease reconciliation, and communications templates are localized for Telugu and English. KYC rules require a police verification letter within fourteen days of activation, with a deferral allowed at launch but enforced by a countdown banner. These settings combine to create a consistent, policy‑compliant experience that aligns with business goals and local regulations.
+
+The configuration platform is designed to be resilient and observable. Read latency targets are set so that trip search and price estimation are not impacted by cache misses, and change propagation is monitored with metrics showing cache hit rates, last refreshed timestamps by edge region, and configuration version banners visible to support users. If a misconfiguration causes elevated ride failures or payout holds, the rollback plan can restore a previously known good configuration with a single promoted change, and the system will automatically notify stakeholders based on the configured incident templates.
+
+
+6. Reporting and Analytics
+
+The reporting and analytics capability provides a unified and trustworthy view of operations, growth, safety, finance, and support for Rapido SafeMatch. It consolidates data from the operational databases, the event stream emitted by the apps and services, payment and payout connectors, and the support ticketing system into a model that supports both near real‑time dashboards and scheduled analytical reports. The purpose is to enable day‑to‑day decision‑making such as surge activation and agent staffing, as well as strategic planning such as city expansion and incentive design. The functional requirements emphasize clarity of metric definitions, consistent filters and dimensions, secure access by role, and reliable data freshness with documented latency windows.
+
+The data model separates facts such as trips, offers, payments, payouts, support tickets, document verifications, and app events from shared dimensions such as date, time, city, zone, rider, driver, vehicle class, payment method, and gender. Operational dashboards use aggregated views updated in near real time for trip states, ETAs, cancellations, and ongoing safety incidents. Analytical marts refresh on a daily schedule for cohort analyses, retention curves, and revenue attribution. Each metric is defined with an unambiguous calculation, for example completed trips count only those with a definitive end state and a fare posted, and gross booking value includes fare components before discounts while net revenue reflects platform commission after discounts and promotions. All sensitive fields are tokenized or masked by default outside privileged views to adhere to privacy and compliance standards.
+
+The catalog of standard reports is designed to answer the most frequent questions asked by operations, finance, safety, and growth teams. The following table outlines a representative report catalog with clear purposes, key fields, and refresh frequencies.
+
+| Report Name | Purpose | Key Fields | Filters | Refresh |
+|-------------|---------|------------|---------|---------|
+| City Health Daily | Provide a daily scorecard of demand, supply, and fulfillment | Date, City, Completed Trips, GBV, Fulfillment Rate, Avg ETA, Cancellation Rate, Gender Match Success | City, Date Range | Daily at 06:00 local |
+| Live Operations Monitor | Track live trip states and bottlenecks by zone | City, Zone, Active Offers, Waiting at Pickup, In‑Trip Count, Median ETA | City, Zone | Near real time (1–2 min lag) |
+| Pricing Effectiveness | Evaluate impact of base and surge pricing on conversion | City, Category, Price Brackets, Conversion Rate, Wait Time, Earnings per Trip | City, Category, Time Window | Daily |
+| Driver Earnings and Payouts | Reconcile driver earnings, commissions, and payouts | Driver ID, Trips, Gross Earnings, Commission, Net Earnings, Payouts, Holds | City, Driver, Date Range | Daily and on demand export |
+| Payment Success and Refunds | Monitor payment method performance and refund SLAs | Payment Method, Attempt Count, Success Rate, Refund Volume, Refund SLA Breach Count | City, Payment Method, Date Range | Hourly |
+| Safety Incidents | Track SOS events and outcomes | Incident ID, Type, Severity, Response Time, Resolution Status, City | City, Severity, Date Range | Daily |
+| Support SLAs | Measure ticket volumes, first response time, and resolution time | Queue, Ticket ID, Priority, First Response SLA, Resolution SLA, Reopen Count | City, Queue, Priority, Date Range | Hourly |
+| KYC Compliance | Ensure document coverage and expiries | Driver ID, Doc Type, Expiry Date, Days to Expiry, Status | City, Doc Type, Status | Daily |
+| Growth and Retention | Analyze rider and driver cohorts | Cohort Month, User Type, D1/D7/W4 retention, Trips per User, LTV Proxy | City, Cohort, Gender | Weekly |
+| Supply Heatmap Export | Provide geo‑grids for supply‑demand imbalance | City, Geo Grid ID, Demand Index, Supply Index, Shortfall | City, Time Window | Hourly |
+| Promo Performance | Evaluate coupon redemption and incremental lift | Campaign ID, Redemptions, Incremental Trips, Cost per Incremental Trip | City, Campaign, Date Range | Daily |
+
+The operational layer includes a live operations monitor that aggregates trip offers, acceptance, driver arrival, waiting, in‑trip, and completed states by zone. It computes rolling ETAs and alerts operations if median ETA or cancellation rate crosses preconfigured thresholds. The functional requirement is for this view to refresh with a target lag of no more than two minutes, with clear badges indicating data freshness timestamp. Users can filter by city and zone and drill into a list of active trips for exception handling, but all PII must be masked unless the user has the appropriate role. The following sample snapshot illustrates the information presented for a hypothetical five‑minute window in Bengaluru.
+
+| Metric | CBD Zone | Koramangala Zone | Notes |
+|--------|----------|------------------|-------|
+| Active offers | 112 | 76 | Offers awaiting driver action |
+| Acceptance rate (rolling 15 min) | 72% | 64% | Below threshold in Koramangala triggers coaching banner to drivers |
+| Median pickup ETA | 6.2 min | 8.5 min | Above target in Koramangala due to rain |
+| Cancellations (rider‑initiated) | 14 | 21 | Spike likely due to long ETAs |
+| Cancellations (driver‑initiated) | 9 | 13 | Monitoring against driver penalty rules |
+| Gender match success | 98.7% | 97.4% | Within policy; remaining are unfulfilled requests not matched |
+
+Pricing effectiveness is evaluated by correlating price estimates with conversion to accepted and completed trips while controlling for wait time and time of day. The goal is to determine whether the configured base and surge settings are optimizing for fulfillment without eroding repeat use. The report bins price estimates into brackets and compares conversion and rider feedback. An example for the bike category in Bengaluru over an evening window is shown below.
+
+| Price Bracket (INR) | Requests | Quote to Accept Conversion | Accept to Complete Conversion | Avg Wait Time (min) | Avg Rating |
+|---------------------|----------|----------------------------|-------------------------------|---------------------|------------|
+| 35–49 | 1,842 | 61.3% | 91.2% | 6.1 | 4.64 |
+| 50–64 | 2,115 | 58.9% | 92.7% | 5.9 | 4.62 |
+| 65–79 | 1,904 | 55.1% | 93.3% | 5.7 | 4.58 |
+| 80–94 | 1,122 | 49.5% | 94.0% | 5.3 | 4.55 |
+| 95–109 | 514 | 45.6% | 94.7% | 5.1 | 4.52 |
+
+Payment success reporting focuses on the health of UPI, card, and cash reconciliation. It tracks attempts, successes, soft declines, hard failures, and automatic retries. It also measures refund initiation and completion times against configured SLAs. The system flags unusual spikes such as cascading failures at a specific gateway and automatically routes to a fallback if configured. A sample hourly summary is presented below.
+
+| Hour | City | Method | Attempts | Success | Success Rate | Refunds Initiated | Refunds Completed < 24h | SLA Breach Count |
+|------|------|--------|----------|---------|--------------|-------------------|-------------------------|------------------|
+| 18:00 | Bengaluru | UPI | 3,421 | 3,221 | 94.2% | 41 | 39 | 0 |
+| 18:00 | Bengaluru | Card | 1,104 | 1,032 | 93.5% | 22 | 20 | 1 |
+| 18:00 | Bengaluru | Cash | 876 | 876 | 100.0% | 0 | 0 | 0 |
+| 19:00 | Bengaluru | UPI | 3,768 | 3,431 | 91.0% | 67 | 60 | 2 |
+
+Driver earnings and payouts reporting provides finance and operations with a complete view of trip counts, gross earnings, platform commissions, withholdings, net earnings, payout requests, success rates, and holds. It also reconciles with bank statements when available. This report supports both daily cut‑offs and custom date ranges. An excerpt for three drivers in a day illustrates the expected structure.
+
+| Driver ID | City | Trips | Gross Earnings (INR) | Commission (INR) | Net Earnings (INR) | Payout Requests | Payout Success | Hold Reason |
+|-----------|------|-------|----------------------|------------------|--------------------|-----------------|----------------|------------|
+| DRV‑KA‑4821 | Bengaluru | 15 | 1,980.00 | 198.00 | 1,782.00 | 2 | 2 | None |
+| DRV‑KA‑7714 | Bengaluru | 7 | 896.00 | 89.60 | 806.40 | 1 | 0 | KYC Reverification |
+| DRV‑KA‑6639 | Bengaluru | 11 | 1,354.00 | 135.40 | 1,218.60 | 1 | 1 | None |
+
+Safety reporting aggregates SOS events with timestamps, response times, resolutions, and follow‑up actions. The overarching metric is response time from SOS tap to first human contact by the safety desk, and a target is defined in policy. The report also categorizes incidents by severity and type so that training and product interventions can be targeted. A sample incident table demonstrates the structure.
+
+| Incident ID | City | Timestamp | Type | Severity | First Contact (min) | Resolution Status | Notes |
+|-------------|------|-----------|------|----------|----------------------|-------------------|-------|
+| SOS‑2025‑0091 | Bengaluru | 2025-01-18 22:41 | Harassment concern | High | 2.4 | Resolved | Driver suspended pending investigation |
+| SOS‑2025‑0092 | Bengaluru | 2025-01-19 00:12 | Medical assistance | Medium | 3.1 | Resolved | Emergency contact notified, trip ended at hospital |
+| SOS‑2025‑0093 | Bengaluru | 2025-01-19 07:55 | Suspicious route | Low | 5.2 | Closed | GPS drift due to tunnel; route recalculated |
+
+Support reporting measures volume, first response time, resolution time, reopen rates, and ticket categories. It is mapped to the configured SLAs per priority. The system highlights queues breaching SLAs and suggests staffing adjustments. An example queue summary is shown below.
+
+| Queue | City | Open Tickets | First Response SLA Target | First Response Achieved | Resolution SLA Target | Resolution Achieved | Reopen Rate |
+|-------|------|--------------|---------------------------|-------------------------|-----------------------|--------------------|------------|
+| Rider Billing | Bengaluru | 182 | 15 min | 19 min | 24 h | 22 h | 7.2% |
+| Lost and Found | Bengaluru | 64 | 30 min | 28 min | 48 h | 36 h | 5.0% |
+| Driver Payouts | Bengaluru | 51 | 30 min | 22 min | 24 h | 20 h | 2.9% |
+
+Growth and retention analysis uses cohort segmentation by the month of first activity and tracks subsequent engagement such as trips in day one, week one, and month one, along with a proxy for lifetime value derived from completed trips and estimated margin per trip. It is segmented by gender because the same‑gender proposition is central to product‑market fit. A simplified cohort view is shown here.
+
+| Cohort Month | City | Gender | Users | D1 Retention | W1 Retention | M1 Retention | Trips per User (M1) | LTV Proxy (INR) |
+|--------------|------|--------|-------|--------------|--------------|--------------|---------------------|-----------------|
+| 2025‑01 | Bengaluru | Female | 12,431 | 42.8% | 28.4% | 17.6% | 2.9 | 74.30 |
+| 2025‑01 | Bengaluru | Male | 15,907 | 39.1% | 25.7% | 15.9% | 2.6 | 68.10 |
+
+In addition to tabular reports, the platform provides dashboards with visual summaries such as line charts for trends, bar charts for categorical comparisons, and geo heatmaps for supply‑demand imbalance. While the rendering specifics belong to the user interface design, the functional requirement is that every number displayed can be traced to an underlying table with the precise aggregation and filters used. A metadata panel on each dashboard defines the last refresh time, the data source, and the metric definitions to eliminate ambiguity.
+
+A key requirement is the definition and enforcement of metric calculations. Fulfillment rate is defined as the ratio of completed trips to total accepted offers, cancellation rate is computed separately for rider‑initiated and driver‑initiated cancellations normalized over accepted offers, gender match success rate is the proportion of requests where assignment met the rider’s gender preference over total requests excluding those where no driver was found, and platform take rate is the ratio of platform commission to gross booking value for completed trips, computed per city and category after excluding taxes and third‑party fees. These definitions are implemented in the data model as views so that all consuming reports share the same logic.
+
+Data freshness and reliability are specified by dataset. Live operations aggregates aim for one to two minute lag and maintain an availability target aligned with the operations center needs. Financial reports may accept a daily batch cadence but include intraday provisional views for decision support. Safety and support reports update hourly to balance timeliness with stability. Every report includes a freshness indicator and a confidence annotation if the data includes provisional or backfilled records.
+
+Exports and data delivery are available for authorized users. Finance can schedule an end‑of‑day earnings and payouts export in CSV format secured with encryption at rest and in transit, and delivered to a secure storage location. Operations can export a supply heatmap grid with demand and supply indices for offline planning. The system logs every export with requester, scope, timestamp, and row counts to maintain a proper audit trail.
+
+Alerts and anomaly detection are instrumented for critical metrics. If the acceptance rate in a zone drops below the configured threshold for a sustained window, or if payment success falls sharply for a particular method, the system generates an alert visible in the dashboard and notifies on the configured channels. The anomaly detection uses simple rolling baselines and z‑score thresholds for an initial version, and the threshold values are configurable so that the business can tune sensitivity. Each alert carries a runbook link describing recommended actions, for example moving driver incentives temporarily or switching to a fallback payment rail.
+
+Access control ensures that users see only what they are permitted to see. City operators can view only their city, finance can view all cities but cannot see raw PII without an elevated view, and support leads can see ticket details while still having masked phone numbers unless a specific action requires reveal with a justification. Every access and drill action is logged for auditing. These access rules build on the role model defined elsewhere in the document, and the reporting system enforces row‑level and column‑level security where appropriate.
+
+Data retention and privacy are addressed by masking sensitive fields and aggregating location data for analytics beyond the retention window. Phone numbers and device identifiers are tokenized in analytic marts, location traces are downsampled to grid cells after the retention period, and report exports never include raw PII unless a specific exception is granted and logged. Metric definitions avoid relying on raw PII, and the lineage is documented in a data catalog accessible to analysts and auditors.
+
+To ground these requirements, consider a realistic daily flow. At 09:00, the City Health Daily report for Bengaluru shows a fulfillment rate of eighty‑nine percent, a median ETA of six minutes, and a gender match success rate above ninety‑seven percent. The Live Operations Monitor detects a spike in rider‑initiated cancellations in Koramangala and correlates it with increasing ETAs. An alert is generated and the operations team validates that demand has surged due to a public event. Surge pricing is already at the configured cap, so the team decides to activate a short‑term driver incentive in the zone using the configuration platform. By noon, the Payment Success report reveals an elevated soft decline rate on one UPI rail, and the system automatically shifts a portion of traffic to the fallback rail while logging the event. By end of day, Finance downloads the Driver Earnings and Payouts export with reconciled figures, while Safety reviews the SOS incidents for the day and confirms that response time targets were met. Each of these steps relies on a well‑defined report with clear definitions, reliable freshness, and appropriate access controls, demonstrating the end‑to‑end value of the reporting and analytics function.
+
+7. Manage Support Tickets Feature: Support Ticket Management
+This section defines the end-to-end functional requirements for the platform’s Support Ticket Management capability across Customer App, Driver App, and the Admin Panel. The feature exists to capture, triage, resolve, and learn from customer and driver issues, while protecting user privacy and meeting response and resolution service levels. It covers the structured taxonomy of issues, a clear state model, skill-based assignment, communications, automations, and the analytics required to continuously improve service quality. The capability is tightly integrated with trip data, payments, payouts, KYC, and safety workflows to ensure rapid, accurate closure without duplication of effort.
+
+Purpose
+The purpose of the support ticket feature is to provide a predictable and auditable mechanism for riders and drivers to raise issues, for staff to act on those issues with clarity and speed, and for the business to monitor health, trends, and policy adherence. The objective is to reduce repeat contacts, prevent revenue leakage, and improve trust. A rider who experiences a fare discrepancy should be able to submit a ticket in a few steps, receive timely updates, and obtain a resolution that is consistent with pricing policy. A driver who faces a payout delay should receive accurate guidance and a corrective action that is visible in the same ticket thread. The system must minimize manual effort using category-driven forms, pre-filled trip context, rule-based routing, and policy-governed automations for common issues such as small auto-refunds and communications.
+
+Scope
+The feature includes in-app ticket creation for customers and drivers, auto-generated tickets for high-risk events such as SOS triggers and repeated payment failures, a unified agent console for triage and handling, an assignment engine with skill and workload awareness, multi-channel notifications, resolution coding for analytics, and data retention controls. It excludes general marketing communications, external call center telephony systems, and non-customer-facing internal tasks not related to a specific user or trip.
+
+Actors
+Riders and drivers create and respond to tickets through their respective apps and receive status updates. Support agents at the first level handle general inquiries, verify facts, and resolve or escalate. Senior agents and specialists in safety or finance handle escalated, sensitive, or complex cases. City operations managers oversee city-specific queues and SLAs. The system itself opens tickets for certain events, applies automated decisions within allowed thresholds, and posts updates, all of which must be visible and auditable.
+
+Ticket Lifecycle and States
+A ticket progresses through a defined state machine to ensure predictability. The default path begins at submission, moves to triage, continues to in progress, and concludes at resolved and closed, with the ability to reopen if necessary. States for waiting on customer and waiting on third-party allow SLA pause under controlled rules. Escalated states route to senior or specialized teams. Safety tickets triggered by SOS or harassment claims must enforce priority handling and restricted visibility. The platform maintains a timeline that shows transitions, actions taken, communications sent, and any automated decisions, all time-stamped with the acting principal.
+
+The following table provides the standard states, meanings, and transition examples.
+
+| State                  | Description                                                                 | Typical Transitions                                                                 |
+|------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| Draft                  | Partially filled ticket not yet submitted by user                           | Draft to Submitted                                                                  |
+| Submitted              | Newly created ticket awaiting triage                                         | Submitted to Triaged, or auto-closed if duplicate detected                          |
+| Triaged                | Categorized and prioritized by rules or agent                                | Triaged to In Progress, or Triaged to Escalated                                     |
+| In Progress            | Assigned agent actively working on the issue                                 | In Progress to Waiting on Customer, Waiting on Third-Party, Resolved, or Escalated  |
+| Waiting on Customer    | Pending user response or attachment                                          | Waiting on Customer to In Progress, or auto-close after inactivity window           |
+| Waiting on Third-Party | Pending payment gateway, bank, or partner response                           | Waiting on Third-Party to In Progress or Resolved                                   |
+| Escalated              | Routed to specialized queue such as Safety, Finance, or L two                | Escalated to In Progress or Resolved                                                |
+| Resolved               | Agent believes resolution provided; awaiting confirmation                    | Resolved to Closed after confirmation or time window, or Resolved to Reopened       |
+| Reopened               | User disagrees or issue persists                                             | Reopened to In Progress or Escalated                                                |
+| Closed                 | Finalized with resolution code and notes                                     | Closed to Reopened only under supervisor override                                   |
+| Cancelled              | Withdrawn by user or invalidated (spam, duplicate)                           | Terminal state                                                                      |
+
+Submission Channels
+Users submit tickets through the in-app Help Center, which presents guided flows that pre-fill relevant context. If the rider selects a trip-related issue, the most recent trips appear with fares, times, and pickup and drop locations so the rider can select the relevant trip without manual entry. Drivers receive a specialized Help Center with categories focused on payouts, KYC, and trip logistics. The Admin Panel includes a create ticket function used by staff when receiving phone calls or emails; the form captures the source channel and the staff member initiating the ticket. The system automatically opens tickets when certain triggers occur, such as an SOS event, repeated payment declines for the same order, or a payout that exceeds the expected settlement window. Auto-created tickets are flagged with the system origin and associated trigger details.
+
+Categorization and Reason Codes
+A common taxonomy strengthens routing, automations, and analytics. The taxonomy covers domains such as Trips, Payments, Payouts, Safety, KYC, Promotions, Account Access, App Issues, and Lost and Found. Within each domain the user selects a reason that dictates required fields and potential resolutions. For instance, within Trips, reasons might include fare discrepancy, wait time fee dispute, or no-show, while within Payouts, reasons include daily withdrawal delay or payout failed at bank.
+
+The table below shows example categories, reasons, and fields required to proceed.
+
+| Category     | Reason                          | Required Inputs                                                                     | Typical Resolutions                            |
+|--------------|----------------------------------|-------------------------------------------------------------------------------------|------------------------------------------------|
+| Trips        | Fare discrepancy                 | Trip ID, expected fare, screenshot if any, narrative                                | Adjust fare, explain charges, deny with reason |
+| Trips        | Driver no-show                   | Trip ID, time waited, pickup location confirmation                                  | Waive fee, rebook assistance                   |
+| Payments     | UPI payment failed               | Payment attempt time, transaction reference if available, payment method            | Retry guidance, alternate method, refund       |
+| Payouts      | Withdrawal delayed               | Date and amount withdrawn, bank account last four digits, payout reference          | Track payout, escalate to bank, compensate     |
+| Safety       | Harassment or unsafe behavior    | Trip ID, description, optional audio note, consent for contact by safety officer    | Immediate review, restrict driver, follow-up   |
+| KYC          | Document rejected                | Document type, rejection message, new file upload                                   | Approve, request clarification                 |
+| Promotions   | Coupon not applied               | Coupon code, trip ID, error message screenshot                                      | Manually apply benefit, fix rule               |
+| Account      | Number change request            | Old and new number, verification of identity                                        | Update number, require fresh OTP               |
+| Lost & Found | Item left in vehicle             | Trip ID, item description, preferred contact method                                 | Contact driver, arrange exchange, update user  |
+
+Priority and SLA
+Priority is calculated using category, severity indicators, and vulnerable user flags such as a safety ticket immediately after an SOS activation. The platform enforces response and resolution times based on these priorities, with safety and payment loss issues receiving stringent targets. The system records the clock start and allows pausing under defined states such as waiting on customer when a reply is required from the user. Any automations that post interim updates also count toward response.
+
+The SLA table below illustrates default targets that can be adjusted per city and per time window.
+
+| Priority     | First Response SLA | Resolution SLA       | Pause Conditions                                  | Auto-Escalation Threshold                       |
+|--------------|--------------------|----------------------|---------------------------------------------------|-------------------------------------------------|
+| Critical     | ten minutes         | four hours           | Waiting on Third-Party with manager approval      | Escalate to Safety or L two at half of SLA      |
+| High         | thirty minutes      | eight hours          | Waiting on Customer after initial response        | Escalate to supervisor at seventy percent of SLA|
+| Medium       | two hours           | twenty four hours    | Waiting on Customer or Third-Party                | Escalate to queue lead at SLA breach            |
+| Low          | six hours           | three business days  | Waiting on Customer                               | No auto-escalation; notify on breach            |
+
+Assignment and Routing
+The assignment engine routes tickets to the correct queue based on category, city, language preference, and agent skill tags. If a rider in a southern city submits a fare discrepancy in a local language, the ticket should enter the city operations queue with language-matched agents. Workload balancing ensures no agent exceeds the configured concurrent capacity. Urgent safety tickets bypass general queues and notify the on-call safety officer. If no agent is available in the target queue, the system routes to a fallback queue with clear alerts to the duty manager. Reassignment preserves an audit trail with both the acting user and the rationale.
+
+Automations and Decisioning
+Policies allow the system to resolve common issues automatically within safe thresholds. For example, small fare adjustments up to a configured amount can be auto-issued once the trip path is verified against the map and the discrepancy falls within a known pattern such as a short detour due to road closure. Payment failures that succeeded at the bank but did not reflect in the app can auto-create a reconciliation action and close the ticket once confirmation is received. Any automation must post a human-readable note and label the resolution as automated. Thresholds are configurable per city and per category, and safety-related categories explicitly exclude auto-resolution.
+
+User and Agent Communications
+Acknowledgments are sent immediately on submission through in-app notifications and, when configured, by email or SMS. Status updates are generated at material events such as assignment to an agent, request for more information, resolution, and closure. Templates carry dynamic placeholders for names, ticket identifiers, and next steps. Communications honor user language preferences and quiet hours where applicable, except for critical safety updates which are always delivered. Agents can send internal notes visible only to staff and public replies that appear to the user; the interface enforces clear separation to avoid accidental disclosure.
+
+The following table shows sample communication templates.
+
+| Event                | Channel     | Example Template                                                                                                     |
+|----------------------|-------------|----------------------------------------------------------------------------------------------------------------------|
+| Submission Ack       | In-app      | “We received your request about your recent trip to Central Mall. A support agent will review and get back shortly.”|
+| Assignment           | In-app/SMS  | “Your case is now with Priya from our team. She may ask for more details to resolve this quickly.”                  |
+| Info Request         | In-app      | “We need a photo of the receipt you mentioned. Please attach it here to continue.”                                  |
+| Resolution           | In-app/Email| “We adjusted the fare for your trip on Monday and issued a refund to your UPI account. You can see details in Receipts.” |
+| Closure              | In-app      | “We are closing this ticket now. If the issue persists, you can reopen within seventy two hours.”                   |
+
+UI Requirements for Rider and Driver Apps
+The Help Center must appear in the profile or menu area and on the post-trip receipt screen to encourage contextual feedback. The entry view shows suggested help topics based on recent activity, such as a link to fare issues immediately after a ride. Ticket creation flows present dynamic forms with hints, validation, and contextual knowledge snippets. The ticket detail screen shows a status chip, the conversation thread, attachments, and a timeline of events. Users can add replies and attachments and can rate the support experience after closure. The interface should gracefully handle offline conditions by queuing drafts and posting them when connectivity returns, while clearly indicating pending submissions. For drivers, the Help Center prioritizes payout and KYC topics and exposes real-time payout status insights embedded within the ticket to reduce back-and-forth.
+
+Agent Console Requirements
+The Admin Panel ticket console lists tickets with filters for status, priority, category, city, and SLA risk indicators. The detail view presents a structured case layout with the user profile, recent trips summary, linked entities such as trip, payment, or payout, and a single conversation pane supporting internal and public notes. Agents can change category and reason with mandatory justification, adjust priority, request information using templated prompts, and apply actions such as fare adjustment, refund issuance, driver restriction, or payout follow-up. Merging and splitting allows consolidation of duplicates or separation of multiple issues. Tickets can be linked to incidents or campaigns for pattern detection. Every change is recorded in the audit log with actor, time, and policy validations. The console surfaces policy tips, such as when a fare adjustment exceeds the allowed limit and requires supervisor approval, which can be requested and granted inline with a reason code.
+
+Data Model
+A ticket record includes identifiers, user association, role type, city, category and reason, priority, state, SLA targets and timers, assignment details, linked entities, communications, attachments, and resolution codes. Sensitive attachments such as identity documents are stored with restricted visibility and expiring URLs. Field-level constraints ensure consistent data quality; for example, a fare discrepancy must link to a trip, whereas a number change request must pass identity checks before allowing a contact detail update.
+
+The table below outlines the core fields.
+
+| Field                     | Type            | Description                                                                                   |
+|---------------------------|-----------------|-----------------------------------------------------------------------------------------------|
+| Ticket ID                 | String          | Unique ticket reference, human- and system-readable                                           |
+| User ID                   | String          | Rider or driver identifier                                                                    |
+| User Role                 | Enum            | Rider or Driver                                                                               |
+| City                      | String          | City code derived from last trip or user profile                                              |
+| Category                  | Enum            | One of the approved categories                                                                |
+| Reason                    | Enum            | Specific reason within category                                                               |
+| Priority                  | Enum            | Critical, High, Medium, Low                                                                   |
+| State                     | Enum            | Current lifecycle state                                                                       |
+| SLA First Response        | Duration        | Target for first response                                                                     |
+| SLA Resolution            | Duration        | Target for resolution                                                                         |
+| Assigned Queue            | String          | Queue name such as City Ops or Safety                                                         |
+| Assigned Agent            | String          | Agent identifier if assigned                                                                  |
+| Linked Trip IDs           | Array<String>   | One or more trips related to the ticket                                                       |
+| Linked Payment IDs        | Array<String>   | Payment or payout references                                                                  |
+| Attachments               | Array<Object>   | Files with metadata such as type, size, and access level                                      |
+| Public Conversation       | Array<Object>   | Visible messages to the user                                                                  |
+| Internal Notes            | Array<Object>   | Staff-only notes                                                                              |
+| Resolution Code           | Enum            | Outcome such as Refund Issued, Education Provided, Denied Policy, Safety Action Taken         |
+| Resolution Amount         | Decimal         | Monetary value if applicable                                                                  |
+| Automation Flag           | Boolean         | Indicator if automated action was used                                                        |
+| Audit Trail               | Array<Object>   | All field changes with actor and timestamp                                                    |
+
+Integrations and APIs
+External and internal integrations expose a ticket create endpoint, an update endpoint, and webhooks for ticket state changes. Idempotency keys prevent duplicate tickets from rapid retries. The system posts webhooks to downstream analytics and, when configured, to a workforce management system for staffing and schedule adjustments. Partner integrations such as payment gateways and banks may be polled or notified to update waiting on third-party tickets. Data exchanged must avoid unnecessary personal data, relying on references and secure lookups where possible.
+
+The following table shows example API shapes.
+
+| Endpoint                         | Method | Request Summary                                                                 | Response Summary                               |
+|----------------------------------|--------|----------------------------------------------------------------------------------|------------------------------------------------|
+| /tickets                         | POST   | Creates a ticket with user context, category, reason, and linked entity IDs     | Ticket object with assigned queue and SLA      |
+| /tickets/{id}                    | PATCH  | Updates state, assignment, priority, or adds messages and attachments            | Updated ticket object with new timeline entry  |
+| /tickets/{id}/messages           | POST   | Adds a public or internal message with optional attachments                      | Message object and ticket timeline update      |
+| /webhooks/ticket.state.changed   | POST   | Notifies subscribers of state, SLA, and assignment changes                       | Accepted acknowledgement                        |
+
+Privacy and Compliance
+Ticket data often contains sensitive information such as contact details, payment references, and potentially safety-related narratives. Access to tickets must respect role-based permissions and city scoping. Sensitive attachments require restricted access and watermarking to discourage misuse. Redaction tools let agents mask accidental disclosure in user-sent content, and the system automatically strips credit card numbers from free text using pattern detection while preserving the original in hashed form for fraud correlation only. Retention rules ensure that tickets are kept for operational and regulatory windows and then archived or deleted. Users may request a copy of their ticket history, which must be compiled with internal notes excluded by default, and made available through a secure, time-bound link.
+
+Examples
+A rider disputes a wait time fee for a morning trip. The app suggests the relevant trip, pre-fills the timeline, and prompts for a brief explanation. The triage engine categorizes the issue and assigns it to the city operations queue. The agent verifies GPS breadcrumbs and sees the driver arrived within the grace time and waited beyond it. Policy suggests the fee was applied correctly but offers a one-time courtesy within the monthly limit. The agent applies a small courtesy adjustment, the system posts a clear explanation and closes the ticket. The rider rates the support experience positively.
+
+A driver raises a payout delay ticket. The system locates the payout attempt with status pending at bank and sets the ticket to waiting on third-party. Once the bank confirms settlement, a webhook updates the payout and moves the ticket to resolved with a notification to the driver. If settlement exceeds the acceptable window, the ticket escalates to finance automatically for investigation and possible compensation as per policy.
+
+Acceptance and Quality Criteria
+The feature is considered functionally complete when riders and drivers can submit tickets in under a minute for common categories, when first response and resolution SLAs consistently meet or exceed targets across priorities, when safety tickets are acted upon within the critical window, when automations handle frequent low-risk cases without agent intervention yet leave a full audit trail, and when analytics dashboards clearly show volume, drivers of contact, resolution codes, and customer satisfaction trends. The experience should reduce repeated contacts on the same issue and yield actionable insights for pricing, product, and operations.
+
+Operational Reporting
+Although comprehensive reporting is covered elsewhere, the ticket module must surface live operational metrics essential for staffing and supervision. The console shows open tickets by state and priority, tickets breaching SLA, backlog age, and agent productivity such as handle time and resolution codes used. Export and API access allow finance to reconcile goodwill credits and refunds with ledger entries, and city managers to review safety incident counts by zone and hour.
+
+The table below shows example live metrics for a weekday in a major city.
+
+| Metric                               | Value     |
+|--------------------------------------|-----------|
+| New Tickets Today                    | 1,240     |
+| Open Tickets                         | 3,580     |
+| SLA Breach Risk (Next Two Hours)     | 210       |
+| Critical Safety Tickets Open         | 6         |
+| Average First Response Time          | twenty one minutes |
+| Average Resolution Time              | nine hours |
+| CSAT Last Seven Days                 | 4.6/5     |
+| Auto-Resolved Rate                   | 18%       |
+| Courtesy Adjustments Issued          | 312       |
+
+8. Security and Access Control
+This section details the functional requirements that safeguard user data, ensure correct authorization for every action, and provide full transparency into access decisions. The intent is to protect riders, drivers, staff, and the business from unauthorized access, fraud, and data misuse without creating unnecessary friction in legitimate workflows. This capability governs identity and authentication for all user types, fine-grained authorization through roles and scopes, data protection, session management, privileged access for staff, auditing, and response to anomalies.
+
+Purpose and Principles
+The platform must embody least privilege, defense in depth, privacy by design, and verifiability. Least privilege ensures that users and staff see and do only what is necessary for their role. Defense in depth layers controls such as authentication, authorization, network restrictions, and anomaly detection. Privacy by design minimizes data collection, limits retention, and surfaces consent clearly. Verifiability provides complete audit trails for regulators, partners, and internal oversight.
+
+Identity and Authentication
+Riders and drivers authenticate using mobile number verification with one-time passwords. The system supports device linking so that repeat logins on the same device use silent tokens unless sensitive actions require re-verification. Staff and admins authenticate through a centralized identity provider with single sign-on using modern federation standards. Multi-factor authentication is mandatory for privileged roles and enforced at first login and on sensitive actions such as changing pricing rules or viewing KYC documents. The platform supports step-up authentication where an additional verification is required before displaying masked personal identifiers, initiating a refund, or unmasking a phone number for a lawful purpose. Account recovery for riders and drivers uses verified contact methods and in-app identity checks such as confirming recent trips. For staff, password resets and access requests follow a supervisor-approved workflow with just-in-time access granted for a time-bound window.
+
+The table below shows authentication methods by actor and key conditions.
+
+| Actor          | Primary Method         | Secondary Method                    | Step-Up Triggers                                        |
+|----------------|------------------------|-------------------------------------|---------------------------------------------------------|
+| Rider          | Mobile OTP             | Device-bound token                  | Change contact number, view masked phone, data export   |
+| Driver         | Mobile OTP             | Device-bound token                  | Withdrawal changes, edit bank details, data export      |
+| Support Agent  | SSO via identity provider | Time-based one-time password       | Refund above threshold, KYC view, escalate to Safety    |
+| Supervisor     | SSO with MFA           | Hardware security key               | Price rule changes, role assignment, data downloads     |
+| Safety Officer | SSO with MFA           | Hardware security key               | Unmask numbers, access SOS case files                   |
+
+Authorization Model
+A role and permission system controls actions and visibility. Permissions are granular, such as view masked phone, view full phone with approval, refund issue within limit, refund approve above limit, read-only trip view, and edit pricing rules. Roles are composed from these permissions and can be scoped to a city or tenant. The model also supports resource-level checks, for example a city operations agent can only access tickets and trips within their assigned cities. When a request arrives, the platform evaluates the actor’s session, role, scope, and the resource’s attributes before allowing access. Policy decisions are logged with the outcome and rationale.
+
+The matrix below illustrates example roles and selected permissions.
+
+| Permission                              | Rider | Driver | Support Agent | Supervisor | Finance Analyst | Safety Officer | Super Admin |
+|-----------------------------------------|-------|--------|---------------|------------|-----------------|----------------|-------------|
+| View own trips                          | Yes   | Yes    | Yes           | Yes        | Yes             | Yes            | Yes         |
+| View other users’ trips                 | No    | No     | Yes (scoped)  | Yes        | Yes (scoped)    | Yes (scoped)   | Yes         |
+| View masked phone                       | No    | No     | Yes           | Yes        | Yes             | Yes            | Yes         |
+| View full phone with approval           | No    | No     | No            | Yes        | Yes             | Yes            | Yes         |
+| Issue refund within limit               | No    | No     | Yes           | Yes        | Yes             | No             | Yes         |
+| Approve refund above limit              | No    | No     | No            | Yes        | Yes             | No             | Yes         |
+| Edit pricing rules                      | No    | No     | No            | No         | No              | No             | Yes         |
+| Access SOS case files                   | No    | No     | No            | No         | No              | Yes            | Yes         |
+| Manage roles and users                  | No    | No     | No            | No         | No              | No             | Yes         |
+
+Data Protection and Masking
+All network communication uses modern transport encryption, and sensitive data at rest uses strong encryption with managed keys. Phone numbers, bank account references, and identity document identifiers are stored in a tokenized or encrypted form. In user interfaces and logs, contact numbers and other identifiers appear masked by default. Unmasking requires a specific permission and a reason code, with a step-up challenge where configured. Number masking for rider and driver contact uses a relay or in-app chat that prevents the exchange of real phone numbers. Attachments in tickets that contain personal documents are stored with short-lived access URLs and watermarks. When data is exported for lawful purposes, the export process enforces scoping, redaction, and recording of the legal basis.
+
+The table below shows example data classification and protection requirements.
+
+| Data Element                   | Classification | Default Display | Storage Protection          | Access Notes                                         |
+|--------------------------------|----------------|-----------------|-----------------------------|------------------------------------------------------|
+| Phone number                   | Sensitive      | Masked          | Encrypted and tokenized     | Unmask requires reason and step-up                   |
+| Email address                  | Sensitive      | Masked          | Encrypted                   | Unmask requires reason                               |
+| Trip route and GPS breadcrumbs | Confidential   | Summarized      | Encrypted                   | Full detail restricted to safety and supervisors     |
+| Payment reference              | Confidential   | Redacted        | Encrypted                   | Display only last few digits                         |
+| Bank account last digits       | Confidential   | Masked          | Encrypted                   | Reveal only to finance roles                         |
+| KYC document images            | Highly Sensitive | Not displayed by default | Encrypted with restricted bucket | Explicit consented viewing with watermark           |
+
+Session Management
+User and staff sessions rely on short-lived tokens with refresh where permitted. Device binding reduces the risk of token theft, and session revocation occurs on logout, password or factor changes, and role updates. Concurrent session limits can be set for staff based on policy. Idle timeouts return users to a safe state while preserving unsent data in draft. Critical admin consoles enforce shorter idle timeouts and re-authentication for protected actions. Sessions created from unusual locations or devices may be constrained automatically, such as limiting data downloads until the user passes a step-up challenge.
+
+Secrets and Configuration
+Secrets such as API keys and encryption keys are managed centrally and rotated regularly. Staff do not see raw secrets; they request capabilities rather than credentials. Configuration that affects security, such as OTP expiry or maximum withdrawal limits, is versioned, auditable, and change-controlled, requiring approval from a supervisor and, for certain settings, from two separate approvers to avoid unilateral risky changes.
+
+Privileged Access and Network Controls
+Admin panel access may be limited to specific IP ranges or VPN endpoints. Elevated roles such as super admin and safety officer require multi-factor authentication and device posture checks where available. Break-glass accounts exist solely for emergencies, carry strict audit logging, and prompt immediate post-use review. All admin logins and significant actions generate security events that are monitored for anomalies, such as repeated failed attempts or unusual times of access.
+
+Audit and Monitoring
+Every access to sensitive data is recorded with actor, resource, action, purpose, and whether a step-up was passed. Administrative changes, including role assignments, pricing updates, and payout rule edits, are logged with before and after values. Logs are immutable for their retention period and can be exported for regulator review. Security events are aggregated into dashboards and alerts that feed incident response. End-user privacy requests such as data exports and deletions are treated as formal workflows with explicit approvals and documented outcomes.
+
+The table below shows example audit events.
+
+| Event Type                     | Example Payload Elements                                             | Retention |
+|--------------------------------|----------------------------------------------------------------------|-----------|
+| Login Success                  | Actor, IP, device fingerprint, role, MFA used                        | one year  |
+| Login Failure                  | Actor, IP, device fingerprint, failure reason                        | one year  |
+| Data Unmask                    | Actor, resource type and ID, reason code, step-up result             | three years|
+| Role Change                    | Actor, target user, roles before and after, approval reference       | three years|
+| Refund Issued                  | Actor, ticket ID, amount, policy reference, approvals                | seven years|
+| KYC View                       | Actor, user ID, document types viewed, watermarked file IDs          | three years|
+
+Fraud and Anomaly Detection
+The platform applies velocity limits and unusual pattern detection across sensitive endpoints such as login, ticket creation, payout update, and refund issuance. If an agent issues refunds repeatedly near the maximum allowed threshold or a driver changes bank details shortly before high-value payouts, the system flags the behavior, restricts further actions pending review, and opens a security case. For riders, repeated payment attempts across multiple cards in a short window may trigger additional verification before allowing a new payment method. These controls are tunable per city and based on historical baselines.
+
+The table below shows example rate limits and anomaly triggers.
+
+| Action                          | Default Limit                     | Anomaly Trigger Example                                      | System Response                                |
+|---------------------------------|-----------------------------------|--------------------------------------------------------------|------------------------------------------------|
+| Refund issue by agent           | five per hour under threshold     | Exceeds limit twice in a shift or near-threshold clustering  | Require supervisor approval and alert security |
+| Bank detail change by driver    | one per day                       | Immediately followed by a high payout request                | Delay payout and open risk review ticket       |
+| OTP requests per number         | three per fifteen minutes         | Requests from multiple devices for same number               | Temporary block and additional verification    |
+| Ticket creation by user         | eight per day                     | Burst from new device after account recovery                 | Flag for review and limit to essential categories |
+
+User Consent and Privacy Rights
+Consent is required for features that share location or contact data, such as trip sharing and masked calling. Users can review and withdraw consent within the app, which updates stored preferences immediately. Data subject requests are supported in-app for export and deletion within lawful constraints. Exports exclude internal notes by default and are delivered through a secure mechanism. When deletion is requested, the platform performs a soft deletion for operational records and a hard deletion for optional personal content where allowed by law, accompanied by a clear explanation of any data that must be retained for legal reasons such as tax records.
+
+Examples
+A support agent needs to view a driver’s phone number to coordinate a lost and found exchange. The agent opens the driver profile and requests unmasking by selecting a reason code. The system prompts for a step-up approval by a supervisor. Upon approval, the number is revealed for a short, defined window and the event is logged with both the agent and supervisor identities. After the window expires, the number returns to masked display automatically.
+
+A safety officer investigates an SOS-triggered ticket. The safety role grants access to the full trip breadcrumb and voice recording submitted by the rider. The officer reviews the materials, contacts both parties using the masked calling system, and applies a temporary restriction on the driver account pending a formal review. All steps are logged, and a notice is sent to the city operations manager. When the investigation concludes, the officer documents findings and the system enforces the decided action, such as removing the restriction or applying a permanent block.
+
+Acceptance and Quality Criteria
+Security and access control are considered adequate when every privileged action requires the appropriate role, when sensitive data remains masked unless explicitly unmasked with a recorded reason and approvals, when multi-factor authentication is enforced for staff and superuser accounts, when audit logs are complete and immutable for their retention period, when rate limits and anomaly detection reduce fraudulent or risky behavior without excessive false positives, and when privacy rights are upheld with clear in-app controls and timely fulfillment. Regular access reviews must show that role assignments match job functions, and penetration tests and audits must confirm controls operate as intended.
+
+Operational Dashboards
+Security dashboards must display authentication success and failure rates, unusual access attempts, unmasking events, privileged actions, and fraud alerts over time, segmented by city and role. Weekly automated reports are sent to designated owners with summaries such as numbers of unmask events by team, refund approvals above threshold, and role changes. Immediate alerts go to on-call staff for critical events such as break-glass use, large-scale login failures suggesting an outage, or multiple simultaneous payout anomalies.
+
+The table below shows example weekly security metrics.
+
+| Metric                                       | Value  |
+|----------------------------------------------|--------|
+| Staff Login Success Rate                     | 99.2%  |
+| Staff MFA Enrollment                         | 100%   |
+| Unmask Events With Supervisor Approval       | 142    |
+| Refunds Above Threshold Approved             | 58     |
+| Detected Anomalies Requiring Review          | 37     |
+| Break-Glass Uses                             | 0      |
+| Data Subject Requests Completed              | 76     |
+
+Document Title: document (1) BRD FRS
+
+9. Glossary
+
+Purpose and scope of the glossary
+This glossary provides definitive meanings for business, operational, financial, technical, and support terms used throughout the Rapido SafeMatch program. Each entry is written to remove ambiguity during requirements, design, development, testing, training, and operations. The scope includes customer and driver experience terms, administrative and compliance concepts, data and analytics metrics, payment and payout constructs, and platform operational language such as statuses, events, and service-level expectations. Examples and specimen values are included to contextualize definitions in realistic day-to-day scenarios that will occur across cities, service zones, and operating hours.
+
+Conventions used in this glossary
+The glossary uses a single, canonical definition for each term and prefers singular forms for concepts even when they may be used in plural in interfaces. When a term has synonymous industry language, the primary platform term is defined first, followed by alternates in parentheses within the same definition. Fields, statuses, and state names appear in Title Case when referring to the visible label and in lowercase_snake_case when referencing database or API identifiers within tables. Time references are expressed in local service time unless explicitly stated as UTC. Monetary values are expressed in INR in examples unless another currency is specified for international expansion scenarios.
+
+Core entities and records
+The following table defines core entities persisted by the platform along with their essential meaning and typical example values that reflect day-to-day operations.
+
+| Term | Definition | Key Attributes | Example |
+|------|------------|----------------|---------|
+| Rider | A natural person who creates a customer account and books transportation services through the Customer App. The rider is the payer of the fare and the originator of ride requests. | rider_id, full_name, mobile_number, gender, email, default_payment_method, preferred_language, rating, account_status | Rider ID CUS-834219, name Sana Iqbal, mobile +91-98XXXXXX21, gender Female, default payment UPI, language English, rating 4.86, status Active |
+| Driver | A natural person who creates a driver account, completes KYC, and uses the Driver App to accept and perform trips. The driver receives earnings subject to commissions and adjustments. | driver_id, full_name, mobile_number, gender, vehicle_id, kyc_status, online_status, rating, earnings_wallet_balance | Driver ID DRV-55201, name Ravi Sharma, mobile +91-97XXXXXX54, gender Male, vehicle MH12AB1234, KYC Approved, online status Online, rating 4.72 |
+| Trip | A discrete transportation service instance requested by a rider and executed by a driver from pickup to drop, including pre-trip and post-trip states. | trip_id, rider_id, driver_id, pickup_location, drop_location, status, fare_breakdown, created_at | Trip ID TRP-2025-04-15-000234, pickup Indiranagar, drop Koramangala, status Completed, fare INR 142.50 |
+| Vehicle | A registered and approved vehicle associated with a driver account and used to perform trips under platform policy. | vehicle_id, registration_number, make, model, color, type, rc_expiry | Vehicle ID VEH-77109, reg KA03MT4419, make Honda, model Activa 6G, type Bike, color Black, RC expiry 2026-03-31 |
+| Earnings Wallet | A ledger that aggregates driver earnings from completed trips, incentives, and adjustments, net of platform commissions and prior withdrawals. | wallet_id, driver_id, available_balance, pending_balance, last_settlement_at | Wallet WAL-DR-55201, available INR 1,820.35, pending INR 240.00, last settlement 20:45 IST |
+| Payout | A transfer instruction from the platform to the driver’s registered bank account or wallet initiated by daily withdrawals or scheduled settlements. | payout_id, driver_id, amount, method, status, initiated_at, settled_at | Payout PYO-0009812, amount INR 1,200.00, method Bank-IMPS, status Settled, initiated 21:05 IST |
+| Support Ticket | A structured record of a complaint, request, or inquiry raised by a rider, driver, or staff member, tracked until resolution. | ticket_id, actor_id, actor_type, category, priority, status, sla_due_at | Ticket SUP-24510, actor rider CUS-834219, category Fare Dispute, priority High, status In Progress |
+
+Roles and actors
+The platform distinguishes between external users and internal operators. The meaning of each role clarifies authority, data access, and actions allowed.
+
+| Term | Definition | Typical Actions | Example |
+|------|------------|------------------|---------|
+| Rider User | External customer who can book rides, manage payments, rate drivers, and raise support tickets. | sign_up, book_now, schedule_ride, pay_fare, rate, raise_ticket | A rider books a 7.2 km bike ride, pays via UPI, rates 5 stars |
+| Driver User | External supply partner who can go online, accept offers, complete trips, view earnings, and withdraw funds daily. | go_online, accept_offer, start_trip, end_trip, withdraw, upload_documents | A driver withdraws INR 900 at 8:30 PM after five completed trips |
+| Admin Operator | Internal staff with operational access to manage users, trips, KYC, pricing, refunds, and tickets within assigned scope. | view_edit_user, approve_kyc, adjust_fare, refund, reassign_trip | An operator approves a driver’s license after verification |
+| Finance Operator | Internal staff focused on payouts, settlements, chargebacks, and financial reconciliation and reports. | approve_payout, reconcile, export_ledger, post_adjustment | Finance confirms 98.6% IMPS settlements within 30 minutes |
+| Safety Officer | Internal staff who monitors SOS signals, investigates incidents, and enforces safety policies including blocks and escalations. | monitor_sos, escalate, block_account, document_incident | Safety places a soft block for repeated masked-call misuse |
+| Super Admin | Highest privilege internal role with authority to modify platform configurations, permissions, and global policies. | manage_roles, update_config, audit_override | Super Admin updates surge cap for monsoon season |
+
+Ride lifecycle and statuses
+Trips progress through defined states that signal operational and financial meaning. The status model is deterministic and auditable to support dispatch clarity, customer communication, and reconciliation. The table below formalizes status names, descriptions, allowed transitions, and illustrations.
+
+| Status | Description | Allowed Next States | Example |
+|--------|-------------|---------------------|---------|
+| Requested | The rider has submitted a ride request and the dispatch engine has initiated driver search with gender matching applied. | Searching, Cancelled | Rider confirms drop at Phoenix Mall and submits |
+| Searching | The system is broadcasting offers to eligible drivers within expanding radii and timeouts. | Assigned, No Driver Found, Cancelled | The first broadcast covers 1.2 km for 12 seconds |
+| Assigned | A specific driver has accepted the offer and has been allocated to the trip; rider receives driver details and ETA. | Driver Arriving, Cancelled by Driver, Cancelled by Rider | Driver Ananya accepts with 6 minutes ETA |
+| Driver Arriving | The driver is en route to the pickup location with navigation active. | Waiting at Pickup, Cancelled by Rider | Map shows 4-minute arrival on fastest route |
+| Waiting at Pickup | The driver has reached pickup and is inside the geofence, wait-time counter has started with grace time applied. | Trip Started, Cancelled by Rider, Cancelled No-Show | The grace period of 3 minutes is consumed before a fee applies |
+| Trip Started | The driver has verified or entered the secure pickup code and begun the metered trip. | In Transit | Secure code 4829 is validated and meter starts |
+| In Transit | The vehicle is moving along a computed route with live ETA updates. | Completed, Ended Early | A faster route is suggested due to roadworks |
+| Completed | The driver has ended the trip at the drop geofence, and the fare is finalized and published for payment. | Payment Pending, Paid | Fare shows INR 142.50 with distance 7.2 km |
+| Payment Pending | The platform awaits successful payment confirmation for a non-cash method or collection confirmation for cash. | Paid, Payment Failed, Cash Collected | UPI shows in-progress, timeout set to 60 seconds |
+| Paid | The fare payment has settled or has been recorded as cash collected, and earnings have posted to the driver wallet. | Closed | Driver wallet increments by INR 128.25 after commission |
+| Cancelled | The trip was cancelled before assignment or search completion by the rider or system. | Closed | Auto-cancel occurs after 120 seconds without confirmation |
+| Cancelled by Rider | The rider canceled after assignment; cancellation rules and fees may apply based on wait time and driver position. | Closed | Rider cancels during Driver Arriving state |
+| Cancelled by Driver | The driver canceled after assignment due to acceptable reasons or policy breaches requiring review. | Closed | Driver cancels because pickup is outside service lane |
+| Cancelled No-Show | The driver marked rider no-show after wait time exceeded, within policy constraints; fee may apply. | Closed | No-show recorded after 5 minutes wait |
+| No Driver Found | The search timed out or no eligible same-gender drivers were available; rider may schedule or retry. | Closed | The app suggests scheduling at 20:15 IST |
+| Ended Early | Trip ended before reaching drop due to rider request or incident; fare is recalculated. | Payment Pending, Paid | Rider changes plan mid-route and stops at a café |
+| Closed | Terminal state where no further operational transitions occur; records remain for reporting and audit. | — | The trip archive is finalized for month-end reconciliation |
+
+Fare and payments terminology
+Clarity around fare composition and the flow of funds ensures consistent customer communication and predictable driver earnings. The following table decomposes fare components and payment constructs.
+
+| Term | Definition | Calculation or Behavior | Example |
+|------|------------|-------------------------|---------|
+| Base Fare | The fixed component applied to every trip irrespective of distance or time, configured per city and vehicle type. | city_vehicle_base_fare | INR 25.00 base fare for Bike in Bengaluru |
+| Distance Fare | Variable component based on kilometers traveled along the billed route, potentially tiered by distance bands. | sum(km_segment × rate_per_km) | 7.2 km × INR 12.00 = INR 86.40 |
+| Time Fare | Variable component based on in-ride minutes, optionally excluding stoppages within thresholds. | ride_minutes × rate_per_min | 14 minutes × INR 1.50 = INR 21.00 |
+| Surge Multiplier | Demand-supply factor applied to variable fare components within configured caps, transparent to riders. | variable_fare × surge_multiplier | Variable fare INR 107.40 × 1.15 = INR 123.51 |
+| Taxes | Statutory taxes applied to eligible components as per regional rules; may vary by service class. | component × tax_rate | GST at 5% on applicable base yields INR 6.18 |
+| Platform Commission | The platform’s fee applied to the fare or net fare, before incentives and after applied taxes as per policy. | commission_rate × eligible_base | 15% of fare net of tax equals INR 18.50 |
+| Incentive | Positive driver earnings adjustments linked to campaigns, streaks, or peak-hour bonuses. | fixed or rule-based credit | INR 30.00 evening peak bonus |
+| Tip | Voluntary rider gratuity collected and passed to driver net of processing fees if any. | tip_amount passthrough | Rider adds INR 20.00 tip via UPI |
+| Wallet | A rider’s in-app stored value that may receive refunds and promo credits and can be used to pay fares. | balance debits and credits | Wallet balance decreases by INR 40.00 |
+| Payment Method | The instrument used by the rider to settle the fare, including UPI, card, wallet, or cash. | method selection and fallback | Primary UPI, fallback to cash |
+| Payment Status | The lifecycle of a payment transaction from initiation to settlement or failure. | Initiated → Authorized → Captured → Settled or Failed | UPI Authorized in 5 seconds, Captured at drop |
+| Refund | Amount returned to the rider due to overcharge, service failure, or goodwill adjustment. | partial or full, to original method or wallet | INR 25.00 goodwill to wallet |
+| Chargeback | A card-network or payment dispute initiated by the rider through the issuing bank; may result in reversal. | governed by network rules | Chargeback for duplicate charge under review |
+| Settlement Window | The time from payment capture to funds settlement into the platform merchant account. | gateway-dependent SLA | Average UPI T+0, card T+2 banking days |
+
+Driver earnings and payouts terminology
+Daily withdrawals underpin the supply proposition. The terms below define eligibility, status, and timing.
+
+| Term | Definition | Rules and Timings | Example |
+|------|------------|-------------------|---------|
+| Available Balance | The portion of the driver’s wallet eligible for immediate withdrawal based on completed and paid trips. | paid_trips_net − prior_withdrawals + incentives | INR 1,820.35 available at 20:30 IST |
+| Pending Balance | Earnings from completed trips for which rider payments are not yet settled or are under review. | transitions to available after payment | INR 240.00 awaiting UPI capture |
+| Withdrawal Limit | The daily cap by driver and by city on total withdrawals to manage fraud and liquidity. | configurable per profile | INR 3,000.00 per day cap |
+| Cut-off Time | The time after which same-day withdrawals are either paused or moved to next day’s settlement. | configurable per city | 22:00 IST daily cut-off |
+| Payout Method | The rail used to transfer funds to the driver, such as IMPS, UPI, or bank NEFT. | method availability by bank | IMPS preferred for instant payouts |
+| Payout Status | The lifecycle of a payout instruction from initiation to settlement or reversal. | Initiated → Processing → Settled or Failed → Reversed | Settled in 9 minutes median |
+| Reconciliation | The process of matching payout instructions to bank confirmations and ledger postings. | automated with exception queue | Two failed IMPS retried via NEFT |
+| Adjustment | A manual or automated correction to earnings due to disputes, compliance, or rounding. | positive or negative ledger entry | INR −50.00 penalty for late cancel |
+
+Safety and compliance terminology
+Safety and compliance preserve trust for riders and drivers and meet regulatory requirements. Definitions below standardize severity, actions, and document states.
+
+| Term | Definition | Typical Values or States | Example |
+|------|------------|--------------------------|---------|
+| KYC | Know Your Customer verification for drivers and, where required, riders to establish identity and eligibility. | Pending, Under Review, Approved, Rejected | Driver KYC Approved within 4 hours |
+| KYC Documents | The set of artifacts needed to pass verification. | Government ID, Driving License, Vehicle RC, Selfie | Aadhaar, DL front/back, RC, live selfie |
+| Document Expiry | The date after which a document is considered invalid and the account may be soft-blocked. | expiry_date stored and monitored | DL expiry 2025-12-31 triggers 30-day notice |
+| Soft Block | A reversible restriction limiting some actions due to policy violations or missing documents. | limited trip offers, withdrawal pause | Soft block after three no-shows in 24 hours |
+| Hard Block | A complete suspension of account access due to severe violations or legal orders. | full access revoked | Hard block after verified fraud |
+| SOS | In-app emergency feature to call or notify assistance with real-time location and trip context. | triggers safety workflow | Rider initiates SOS; safety team calls back |
+| Number Masking | The privacy feature that proxies calls and supports in-app chat to protect private numbers. | dynamic virtual numbers | Call via masked DID for 30 minutes window |
+| Privacy Data | Personally identifiable information and sensitive personal data that require heightened protection. | PII and SPI categories | Mobile number, location traces, KYC scans |
+| Consent | Explicit agreement to data processing and same-gender matching rules stored with timestamp and locale. | versioned consent records | Rider consent v1.4 accepted on login |
+
+Dispatch and matching terminology
+Gender matching and nearest-neighbor search drive assignment performance. Terms below standardize inputs, rules, and outcomes.
+
+| Term | Definition | Algorithmic Notes | Example |
+|------|------------|-------------------|---------|
+| Same-Gender Match | A mandatory matching rule that only pairs riders with drivers of identical gender markers as stored in profiles. | applied at candidate filtering | Female rider receives offers only from female drivers |
+| Search Radius | The maximum distance within which eligible drivers are considered for broadcast during each expansion cycle. | progressive expansion by timeouts | Start 1.0 km, expand to 1.8 km after 15 seconds |
+| Broadcast Window | The time allowed for drivers to respond to an offer before it is rescinded and potentially rebroadcast. | 10–20 seconds typical | Offer expires in 12 seconds |
+| Acceptance Rate | The share of offers accepted by a driver or by the fleet within a time window, used for incentives and quality. | accepted_offers / total_offers | Driver acceptance 84% today |
+| ETA | Estimated Time of Arrival computed from map provider data for driver-to-pickup and pickup-to-drop. | updated every 10–20 seconds | Pickup ETA 5 minutes, drop ETA 17 minutes |
+| Auto-Assign | A policy that confirms assignment to the earliest accepting eligible driver without manual intervention. | default for on-demand | Offer accepted on first response |
+| Reassignment | Operational intervention to change driver allocation after assignment due to service issues. | restricted to admin | Admin reassigns after vehicle puncture |
+| No-Show | A cancellation outcome when the rider does not arrive at pickup within grace and proof thresholds. | wait_time and evidence | Driver marks no-show after 5 minutes and photo proof |
+
+Maps, location, and geofencing terminology
+Reliable and consistent location semantics are essential for dispatch, pricing, and safety.
+
+| Term | Definition | Operational Notes | Example |
+|------|------------|-------------------|---------|
+| Geofence | A polygon or circle defining a geographic area for service, pickup, drop, or waiting logic. | entry/exit detection with GPS jitter control | Pickup geofence radius 60 meters |
+| Snap-to-Route | Smoothing algorithm aligning GPS pings to logical roads to avoid distance inflation. | applied to billing path | Eliminates zig-zag urban canyons |
+| Blackspot | A known risk area or prohibited zone where service is restricted or additional safety rules apply. | enforced by policy | Late-night pickups disabled at marked underpass |
+| Service Zone | A configured polygon defining a city or sub-city area where service is available with specific pricing. | multi-polygon support | Zone Bengaluru-Urban-East |
+| Location Accuracy | Reported precision in meters from the device’s GPS and sensor fusion. | minimum thresholds enforced | Driver must have <50 m accuracy to accept |
+| Distance Band | Tiered pricing thresholds along trip distance used for hybrid per-km pricing. | 0–5 km, 5–12 km, >12 km | Rate per km reduced after 12 km |
+
+Support and ticketing terminology
+Uniform ticket semantics reduce handle time and ensure consistent customer experience.
+
+| Term | Definition | States or Values | Example |
+|------|------------|------------------|---------|
+| Ticket Category | A top-level classification that determines routing, macros, and SLAs. | Fare Dispute, Safety, Lost Item, App Issue, Payment | Rider files Fare Dispute for extra wait charge |
+| Ticket Priority | The urgency level based on risk, impact, and customer type. | Low, Medium, High, Critical | Safety ticket marked Critical |
+| Ticket Status | The progression of a ticket through the support workflow. | New, In Progress, Waiting on Customer, Resolved, Closed | Waiting on Customer after identity check request |
+| SLA | Time commitment for first response and final resolution for each category and priority. | 15m FR/4h FR for Critical | Safety FR 5 minutes, resolution 60 minutes |
+| Channel | The medium through which the ticket was created or updated. | In-App, Email, Phone, Social | Ticket created via in-app chat |
+| Macro | A predefined response or action bundle to standardize and accelerate resolution. | reusable with placeholders | Macro applies goodwill refund template |
+
+Security and access control terminology
+Standardized access definitions underpin least-privilege and auditability.
+
+| Term | Definition | Enforcement | Example |
+|------|------------|-------------|---------|
+| RBAC | Role-Based Access Control that grants permissions based on assigned roles rather than individual users. | enforced at API gateway and UI | Operator cannot export full KYC unless role includes finance |
+| Permission | A discrete capability such as view, edit, approve, or export on a resource type. | additive and scoped | Approve_KYC on drivers within city scope |
+| Scope | The boundary within which a role or permission is valid, such as city, business unit, or feature set. | hierarchical scopes | Operator limited to Bengaluru scope |
+| Audit Log | An immutable record of sensitive actions capturing who, what, when, where, and before/after values. | tamper-evident retention | Price rule change logged with diff |
+| PII | Personally Identifiable Information that can be used to identify a person, requiring protection and minimal exposure. | masked and encrypted at rest | Mobile number stored hashed and tokenized |
+| Secret Rotation | Scheduled update of credentials and keys to reduce risk of compromise. | policy-driven cadence | Payment webhook secret rotated quarterly |
+
+Notifications and communications terminology
+Clear notification semantics reduce confusion and noise while ensuring timely actions.
+
+| Term | Definition | Controls | Example |
+|------|------------|----------|---------|
+| Push Notification | An app-delivered message used for transactional updates or time-bound offers. | TTL, rate-limit, opt-in | “Driver arriving in 3 minutes” push with TTL 5 minutes |
+| SMS OTP | A one-time password sent by SMS for authentication or secure actions such as trip start. | expiration windows | OTP valid for 120 seconds |
+| In-App Banner | A message within the app interface highlighting important actions or warnings. | dismissal and frequency caps | “Document expiring in 7 days” banner |
+| Email Receipt | Transactional email summarizing trip details, fare, and taxes. | idempotent resend | Receipt sent at trip completion |
+| Masked Call | Telephony bridge that hides both parties’ numbers and limits duration. | session TTL and call cap | Masked DID expires 30 minutes post-trip |
+
+Scheduling, timings, and windows terminology
+Operational consistency requires explicit timing semantics that inform UI and system logic.
+
+| Term | Definition | Typical Values | Example |
+|------|------------|----------------|---------|
+| Schedule Ride | A feature allowing the rider to pre-book within a window subject to supply and policy. | 30 minutes to 48 hours | Rider schedules at 18:00 for 20:30 |
+| Grace Time | Free waiting duration at pickup before wait charges or no-show policies apply. | 3–5 minutes configurable | First 3 minutes free |
+| Wait Time | Billable or trackable time the driver spends at pickup beyond grace. | per-minute rate | 2 minutes billed at INR 1.50 per minute |
+| Offer TTL | The time-to-live for a trip offer broadcast to a driver. | 10–20 seconds | Offer expires in 12 seconds |
+| Retry Backoff | Increasing delay between repeated failed actions such as payments or location fetch. | exponential backoff | Payment retry after 3, 7, 15 seconds |
+
+Data and analytics metrics terminology
+Standard metrics ensure that dashboards and reports are interpreted uniformly across teams.
+
+| Metric | Definition | Formula | Example |
+|--------|------------|---------|---------|
+| DAU | Daily Active Users on the Customer App launching at least one session in a day. | count(distinct rider_id with session) | 64,120 DAU on 2025-11-09 |
+| Active Drivers | Drivers who were online and eligible for at least one offer in the day. | count(distinct driver_id online) | 4,215 active drivers today |
+| Conversion Rate | Share of ride requests that progress from Requested to Completed. | completed_trips / requested_trips | 61.3% citywide |
+| Cancellation Rate | Share of assigned trips that were canceled by rider or driver. | cancelled_assigned / assigned_trips | 8.7% |
+| Average Pickup ETA | Mean of ETA from assignment to arrival at pickup. | avg(eta_to_pickup_minutes) | 6.2 minutes |
+| AHT | Average Handle Time for support tickets from creation to resolution. | avg(resolution_time_minutes) | 18 minutes overall |
+| NPS | Net Promoter Score derived from customer surveys. | %Promoters − %Detractors | +47 in Q2 |
+| On-Time Arrival | Share of trips where driver arrived at pickup within promised ETA plus tolerance. | count(on_time)/count(total) | 82% with 2-minute tolerance |
+| Earnings per Hour | Driver’s gross earnings divided by total online hours. | total_gross / total_hours_online | INR 198/hour median |
+| Incentive Uptake | Share of drivers meeting campaign thresholds. | eligible_met / eligible_total | 36% met evening streak |
+
+Error, exception, and fallback terminology
+Errors and fallbacks must be consistently handled and communicated to protect experience and revenue.
+
+| Term | Definition | Behavior | Example |
+|------|------------|----------|---------|
+| Payment Timeout | The payment provider did not confirm within the allowed window. | prompt alternate method, queue reconciliation | UPI times out; rider switches to cash |
+| Map Degradation | The mapping SDK returns stale or partial data due to network or provider issues. | degrade gracefully, extend ETAs | App shows “limited map data, ETAs may vary” |
+| Low Supply Mode | A state triggered when eligible drivers fall below threshold in a zone. | extend search radius, allow schedule suggestion | App suggests scheduling in 15 minutes |
+| Compliance Hold | Temporary restriction due to missing or suspect KYC or document mismatch. | restrict offers, notify and collect data | Driver restricted until new RC uploaded |
+| Duplicate Request | Multiple ride requests detected from the same rider within a short interval. | enforce single active request | Second request suppressed for 60 seconds |
+
+Localization and content terminology
+Scaling across languages and regions requires predictable content handling.
+
+| Term | Definition | Notes | Example |
+|------|------------|-------|---------|
+| Locale | Combination of language and region affecting text, number, and date formats. | language-region code | en-IN vs hi-IN |
+| Language Pack | Versioned bundle of localized strings for apps and admin. | versioning and fallback | Language pack v1.7 deployed |
+| RTL Support | Right-to-left script handling for languages such as Urdu. | mirrored UI, bidi text | Trip card supports RTL mirroring |
+| Unit System | Measurement preference for distance and speed. | metric vs imperial | Kilometers and km/h for India |
+
+Price configuration terminology
+Pricing must be consistently interpreted by operations and engineering.
+
+| Term | Definition | Purpose | Example |
+|------|------------|---------|---------|
+| City Profile | A configuration record containing base pricing, taxes, and rules for a city. | isolates local rules | Bengaluru City Profile v2.3 |
+| Zone Rule | Overrides or additions applied to service zones within a city. | supports varied rates | Airport zone pickup fee INR 30.00 |
+| Peak Window | Time ranges with demand spikes where surge caps and incentives differ. | rule-based | 08:00–10:00 and 18:00–21:00 |
+| Promo Code | A customer-facing code that applies a discount under set constraints. | redemption limits, validity | SAVE20 max INR 30 discount |
+| Minimum Fare | The lowest payable fare regardless of short distance. | prevents loss-making trips | INR 35.00 minimum for Bike |
+
+Operational evidence and artifacts
+Certain actions require evidence to support decisions and reduce disputes.
+
+| Term | Definition | Evidence Type | Example |
+|------|------------|---------------|---------|
+| Pickup Proof | Confirmation that the driver reached the pickup within geofence. | GPS lock, timestamp, optional photo | Location ping at 12:14:07 IST within 45 m |
+| No-Show Proof | Evidence supporting a no-show claim. | wait timer, call logs, photo of location | Driver uploaded photo of Gate 2 |
+| Cash Collection Proof | Confirmation that cash was received for a cash fare. | in-app confirmation, optional receipt photo | Driver confirms INR 120 collected |
+| Incident Report | Formal recording of safety or service issues. | structured form, attachments | Report includes audio note and images |
+
+Illustrative end-to-end example using glossary terms
+A female rider named Sana Iqbal opens the Customer App at 20:10 IST and submits a Requested trip from Indiranagar to Koramangala within the Bengaluru service zone. The dispatch engine applies Same-Gender Match and begins Searching within a 1.2 km Search Radius with a 12-second Broadcast Window. Driver Ananya, who is KYC Approved and Online with Location Accuracy of 22 meters, accepts the offer and the trip transitions to Assigned with a 6-minute ETA. The system provides masked contact options and displays Number Masking session TTL of 30 minutes.
+
+Ananya navigates to the pickup, enters the geofence, and the status moves to Waiting at Pickup. After Grace Time of 3 minutes, billing begins for Wait Time at INR 1.50 per minute. Sana arrives and shares the Secure Pickup Code 4829, which the driver enters to start the meter, moving the trip to Trip Started and then In Transit. Snap-to-Route prevents GPS zig-zag inflation, and a Blackspot near a flyover triggers a subtle route warning but does not restrict passage.
+
+Upon reaching drop, the status becomes Completed, and the Fare is computed as Base Fare INR 25.00 plus Distance Fare of 7.2 km at INR 12.00 totaling INR 86.40, plus Time Fare of 14 minutes at INR 1.50 totaling INR 21.00. A Surge Multiplier of 1.15 applies to variable components resulting in INR 123.51 variable subtotal. Taxes at 5% add INR 6.18 where applicable, yielding a total fare of INR 142.50. The rider pays through UPI; the Payment Status transitions from Initiated to Authorized to Captured within 8 seconds. The driver’s Earnings Wallet credits net of Platform Commission and any Incentive for evening peak. The rider leaves a rating of 5 stars and the Email Receipt is dispatched. The driver requests a Payout of INR 1,200.00 at 20:45 IST via IMPS before the Cut-off Time, and the Payout Status moves to Settled within 11 minutes. All sensitive actions log to the Audit Log. No support issues are raised, so no Support Ticket is created. Metrics update to reflect Conversion Rate, Average Pickup ETA, and Earnings per Hour for the day.
+
+Data classification and retention terminology
+Clear classification supports privacy, security, and compliance while enabling business analytics.
+
+| Term | Definition | Classification | Retention Guidance |
+|------|------------|----------------|--------------------|
+| Session Logs | Metadata of user sessions including timestamps, device model, and app version. | Operational, non-PII | 180 days online, 365 days cold storage |
+| Trip Telemetry | GPS pings, speed, route choices during trips. | Pseudonymous, sensitive | 365 days for safety and disputes |
+| KYC Images | Scans of license, RC, and selfies. | PII and SPI | 7 years or as mandated by local law |
+| Payment Tokens | Tokenized instruments for card-on-file or UPI handles. | Sensitive payment data | As per PCI DSS token vault policy |
+| Audit Events | Records of privileged actions taken in admin tools. | Security-critical | 2 years immutable store |
+
+Formulas and computation examples
+Transparent formulas ensure reproducible analytics and accurate operations.
+
+| Concept | Formula | Worked Example |
+|--------|---------|----------------|
+| Fare Total | base + (distance_km × rate_km) + (time_min × rate_min) then apply surge and taxes as configured | Base INR 25 + (7.2 × 12) + (14 × 1.5) = 25 + 86.4 + 21 = 132.4; surge 1.15 on variable 107.4 → 123.51; subtotal 25 + 123.51 = 148.51; tax 5% on eligible portion 5.93; final rounded fare INR 149.00 if city uses rounding up rules |
+| Conversion Rate | completed_trips / requested_trips | 6,130 completed of 10,000 requested → 61.3% |
+| Average Handle Time | sum(resolution_minutes) / tickets_resolved | 1,080 minutes across 60 tickets → 18 minutes |
+| Earnings per Hour | total_driver_gross / total_online_hours | INR 1,980 / 10 hours → INR 198/hour |
+
+Abbreviations and acronyms
+Common abbreviations are resolved to their full forms to support consistent communication.
+
+| Abbreviation | Full Form | Context |
+|--------------|-----------|---------|
+| KYC | Know Your Customer | Driver onboarding and compliance |
+| PII | Personally Identifiable Information | Data privacy classification |
+| SPI | Sensitive Personal Information | Stronger protection subset of PII |
+| RBAC | Role-Based Access Control | Security and permissions |
+| ETA | Estimated Time of Arrival | Dispatch and navigation |
+| SLA | Service Level Agreement | Support operations |
+| TTL | Time To Live | Offers and notifications |
+| IMPS | Immediate Payment Service | Payout rail in India |
+| NEFT | National Electronic Funds Transfer | Bank transfer method |
+| UPI | Unified Payments Interface | Rider payment method |
+| AHT | Average Handle Time | Support efficiency metric |
+| NPS | Net Promoter Score | Customer loyalty metric |
+| DAU | Daily Active Users | Engagement metric |
+| SDK | Software Development Kit | Mobile integrations |
+| PCI DSS | Payment Card Industry Data Security Standard | Compliance framework |
+
+User interface labels and their operational meaning
+Mapping visible labels to operational semantics avoids mismatched expectations during translation and design.
+
+| UI Label | Operational Meaning | Notes |
+|---------|----------------------|-------|
+| Arriving | Driver is in Driver Arriving status; ETA countdown should be visible and updated. | Use dynamic verbs in localized strings |
+| Waiting | Driver is in Waiting at Pickup with grace timer; show remaining grace and potential charges. | Show grace first, then paid wait |
+| On trip | Unified label for Trip Started and In Transit states. | Map should be primary focus |
+| Pay now | Payment Pending with active action to trigger method selection or retry. | Disable after cash confirmation |
+| Share trip | Generates live location link with trip context for trusted contacts. | Respect privacy and consent |
+| SOS | Immediate access to safety features and help lines with prominent styling. | Do not bury in menus |
+
+This glossary, together with the examples and tables provided, forms the single source of truth for terminology across product, design, engineering, operations, support, finance, and compliance for Rapido SafeMatch. All future documentation, training materials, and user-facing content should map to these definitions. Any new term introduced by change request or regulatory update should be appended to this section with the same structure, ensuring ongoing clarity and alignment.

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generated Document - GT DOC</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, 0%, #3cceaa 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.header {
+    background: rgb(0, 0, 0);
+    backdrop-filter: blur(10px);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.logo {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.nav-links {
+    display: flex;
+    gap: 2rem;
+}
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+.nav-links a:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem;
+}
+.result-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    max-width: 1000px;
+    width: 100%;
+    padding: 2.5rem;
+    border-radius: 15px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: fadeIn 0.6s ease-out;
+}
+h2 {
+    color: white;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+h3 {
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 600;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+.document-content {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 2rem 0;
+    color: #333;
+    font-size: 1rem;
+    line-height: 1.6;
+    max-height: 600px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+}
+.document-content::before {
+    content: 'GT DOC';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    font-size: 4rem;
+    font-weight: bold;
+    color: rgba(60, 206, 170, 0.1);
+    z-index: 0;
+    pointer-events: none;
+    font-family: 'Arial', sans-serif;
+    letter-spacing: 8px;
+}
+.document-text {
+    position: relative;
+    z-index: 1;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+.update-section {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.update-section textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+}
+.btn-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+.btn {
+    background: linear-gradient(45deg, #3cceaa, #2bb8a3);
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(60, 206, 170, 0.4);
+    text-decoration: none;
+    display: inline-block;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(60, 206, 170, 0.6);
+}
+.btn-secondary {
+    background: linear-gradient(45deg, #ff6b6b, #ff4757);
+}
+.btn-secondary:hover {
+    box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+}
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(-10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+/* Custom scrollbar */
+.document-content::-webkit-scrollbar {
+    width: 8px;
+}
+.document-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+.document-content::-webkit-scrollbar-thumb {
+    background: rgba(60, 206, 170, 0.5);
+    border-radius: 4px;
+}
+.document-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(60, 206, 170, 0.7);
+}
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🤖 GT DOC</div>
+        <div class="nav-links">
+            <a href="/">🏠 Home</a>
+            <a href="/generate_flowchart">📊 Flowcharts</a>
+            <a href="/generate_wireframe">🎨 Wireframes</a>
+            <a href="/logout">🚪 Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="result-container">
+            <h2>📄 Generated Document</h2>
+                <button onclick="editCommand('bold')" class="btn"> B</button>
+                <button onclick="editCommand('undo')" class="btn">↩️</button>
+            <div class="document-content">
+                <div class="document-text" contenteditable="true">{{ generated_text }}</div>
+            </div>
+            <div class="update-section">
+                <h3>🔄 Update Document</h3>
+                <form action="{{ url_for('update_document') }}" method="post" id="update-form">
+                    <input type="hidden" name="current_content" id="current-content" value="{{ generated_text }}">
+                    <input type="hidden" name="title" value="{{ title }}">
+                    <input type="hidden" name="doc_type" value="{{ doc_type or '' }}">
+                    <input type="hidden" name="cache_id" value="{{ cache_id or '' }}">
+                    <textarea name="update_requirement" placeholder="Enter your update requirements here... (e.g., Add more details, change structure, etc.)"></textarea>
+                    <button type="submit" class="btn">Update & Regenerate</button>
+                </form>
+            </div>
+            <div class="btn-group">
+                <form action="{{ url_for('download_word') }}" method="post" style="display: inline;" id="word-form">
+                    <input type="hidden" name="content" id="content-input" value="{{ generated_text }}">
+                    <input type="hidden" name="filename" value="{{ title or 'document' }}">
+                    <button type="submit" class="btn">📥 Download Word</button>
+                </form>
+                <a href="/" class="btn">🏠 Back to Home</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        function editCommand(cmd) {
+            const editable = document.querySelector('.document-text');
+            editable.focus();
+            document.execCommand(cmd, false, null);
+        }
+        const editable = document.querySelector('.document-text');
+        const contentInput = document.getElementById('content-input');
+        const currentContentInput = document.getElementById('current-content');
+        editable.addEventListener('input', function() {
+            const htmlContent = this.innerHTML;
+            if (contentInput) contentInput.value = htmlContent;
+            if (currentContentInput) currentContentInput.value = htmlContent;
+        });
+    </script>
+</body>
+</html>

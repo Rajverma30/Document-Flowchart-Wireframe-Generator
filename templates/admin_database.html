@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Generated Database</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mini.css/3.0.1/mini-default.min.css">
+    <style>
+      .manage-section {
+        margin-top: 2.5rem;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .manage-section h3 {
+        color: white;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+      }
+
+      .manage-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .manage-row select,
+      .manage-row input[type="text"] {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .manage-row button {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(45deg, #3cceaa, #2BAAD8);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .manage-row button:disabled {
+        background: rgba(255, 255, 255, 0.3);
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .manage-row button:not(:disabled):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(43, 170, 216, 0.45);
+      }
+
+      .rename-status {
+        margin-top: 0.5rem;
+        display: none;
+        text-align: left;
+        font-size: 0.9rem;
+        color: #e0f7ff;
+      }
+    </style>
+</head>
+<body>
+    <header class="sticky">
+        <a href="{{ url_for('admin_dashboard') }}" class="button">⬅ Back</a>
+        <h3>Generated Database</h3>
+    </header>
+
+    <main class="container">
+        <form method="get" action="{{ url_for('admin_database_list') }}" class="row">
+            <div class="col-sm-6 col-md-4">
+                <input type="text" name="q" placeholder="Search title/description" value="{{ q }}" />
+            </div>
+            <div class="col-sm-3 col-md-3">
+                <select name="type">
+                    <option value="" {% if not gen_type %}selected{% endif %}>All Types</option>
+                    <option value="Document" {% if gen_type=='Document' %}selected{% endif %}>Document</option>
+                    <option value="Flowchart" {% if gen_type=='Flowchart' %}selected{% endif %}>Flowchart</option>
+                    <option value="Wireframe" {% if gen_type=='Wireframe' %}selected{% endif %}>Wireframe</option>
+                    <option value="WebsiteWireframes" {% if gen_type=='WebsiteWireframes' %}selected{% endif %}>Website Wireframes</option>
+                </select>
+            </div>
+            <div class="col-sm-3 col-md-2">
+                <button type="submit" class="primary">Filter</button>
+            </div>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Doc Type</th>
+                    <th>Title</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in entries %}
+                <tr>
+                    <td>{{ e.id }}</td>
+                    <td>{{ e.generation_type }}</td>
+                    <td>{{ e.doc_type }}</td>
+                    <td>{{ e.title }}</td>
+                    <td>{{ e.created_at }}</td>
+                    <td>
+                        <a class="button" href="{{ url_for('admin_database_edit', item_id=e.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('admin_database_delete', item_id=e.id) }}" style="display:inline" onsubmit="return confirm('Delete this entry?');">
+                            <button type="submit" class="secondary">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="manage-section">
+          <h3>🛠 Manage Saved Documents</h3>
+          <p style="color: rgba(255,255,255,0.8); margin-top: 0; margin-bottom: 1rem;">
+            Rename your stored documents here.
+          </p>
+          <div class="manage-row">
+            <select id="manageDocType">
+              <option value="">Select Document Type</option>
+              <option value="Project Overview">Project Overview</option>
+              <option value="BRD">BRD</option>
+              <option value="SRS">SRS</option>
+              <option value="FRS">FRS</option>
+            </select>
+            <select id="manageDocSelect" disabled>
+              <option value="">Select Document</option>
+            </select>
+          </div>
+          <div class="manage-row">
+            <input type="text" id="manageNewTitle" placeholder="Enter new title" disabled />
+            <button type="button" id="renameDocBtn" disabled>Rename Document</button>
+          </div>
+          <div id="renameStatus" class="rename-status"></div>
+        </div>
+    </main>
+
+    <script>
+      const manageDocType = document.getElementById('manageDocType');
+      const manageDocSelect = document.getElementById('manageDocSelect');
+      const manageNewTitle = document.getElementById('manageNewTitle');
+      const renameDocBtn = document.getElementById('renameDocBtn');
+      const renameStatus = document.getElementById('renameStatus');
+
+      const resetRenameControls = () => {
+        if (manageDocSelect) {
+          manageDocSelect.innerHTML = '<option value="">Select Document</option>';
+          manageDocSelect.disabled = true;
+        }
+        if (manageNewTitle) {
+          manageNewTitle.value = '';
+          manageNewTitle.disabled = true;
+        }
+        if (renameDocBtn) {
+          renameDocBtn.disabled = true;
+        }
+      };
+
+      const setRenameStatus = (message, isError = false) => {
+        if (!renameStatus) return;
+        renameStatus.style.display = message ? 'block' : 'none';
+        renameStatus.textContent = message || '';
+        renameStatus.style.color = isError ? '#ffb3b3' : '#e0f7ff';
+      };
+
+      const populateManageSelect = async (docType) => {
+        if (!manageDocSelect) return;
+        setRenameStatus('');
+        resetRenameControls();
+        if (!docType) {
+          return;
+        }
+        manageDocSelect.innerHTML = '<option value="">Loading...</option>';
+        try {
+          const response = await fetch(`/api/available_documents?doc_type=${encodeURIComponent(docType)}`);
+          const docs = await response.json();
+          manageDocSelect.innerHTML = '<option value="">Select Document</option>';
+          if (Array.isArray(docs) && docs.length > 0) {
+            docs.forEach(doc => {
+              const option = document.createElement('option');
+              option.value = doc.id;
+              option.dataset.title = doc.title;
+              option.dataset.createdAt = doc.created_at;
+              option.dataset.type = doc.type || '';
+              const typeSuffix = doc.type ? ` — ${doc.type}` : '';
+              const datePart = doc.created_at ? ` (${new Date(doc.created_at).toLocaleDateString()})` : '';
+              option.textContent = `${doc.title}${typeSuffix}${datePart}`;
+              manageDocSelect.appendChild(option);
+            });
+            manageDocSelect.disabled = false;
+          } else {
+            manageDocSelect.innerHTML = '<option value="">No documents found</option>';
+            manageDocSelect.disabled = true;
+          }
+        } catch (error) {
+          console.error('Error loading documents for rename:', error);
+          manageDocSelect.innerHTML = '<option value="">Error loading documents</option>';
+          manageDocSelect.disabled = true;
+          setRenameStatus('Failed to load documents. Please try again later.', true);
+        }
+      };
+
+      manageDocType?.addEventListener('change', (event) => {
+        const docType = event.target.value;
+        populateManageSelect(docType);
+      });
+
+      manageDocSelect?.addEventListener('change', () => {
+        const hasSelection = !!manageDocSelect.value;
+        if (manageNewTitle) {
+          manageNewTitle.disabled = !hasSelection;
+          manageNewTitle.value = hasSelection ? (manageDocSelect.selectedOptions[0]?.dataset.title || '') : '';
+        }
+        if (renameDocBtn) {
+          renameDocBtn.disabled = !hasSelection || !(manageNewTitle?.value.trim());
+        }
+        setRenameStatus('');
+      });
+
+      manageNewTitle?.addEventListener('input', () => {
+        if (renameDocBtn) {
+          renameDocBtn.disabled = !manageDocSelect?.value || !manageNewTitle.value.trim();
+        }
+      });
+
+      renameDocBtn?.addEventListener('click', async () => {
+        const docId = manageDocSelect?.value;
+        const newTitle = manageNewTitle?.value.trim();
+        if (!docId || !newTitle) {
+          setRenameStatus('Please select a document and enter a new title.', true);
+          return;
+        }
+
+        setRenameStatus('Renaming document...', false);
+        const originalButtonText = renameDocBtn.textContent;
+        renameDocBtn.disabled = true;
+        renameDocBtn.textContent = 'Renaming...';
+        try {
+          const response = await fetch(`/api/documents/${docId}/rename`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ new_title: newTitle })
+          });
+
+          if (!response.ok) {
+            const errorPayload = await response.json().catch(() => ({}));
+            const message = errorPayload.error || 'Rename failed.';
+            throw new Error(message);
+          }
+
+          const result = await response.json();
+          const selectedOption = manageDocSelect?.selectedOptions[0];
+          if (selectedOption) {
+            selectedOption.dataset.title = result.new_title;
+            const typeLabel = selectedOption.dataset.type ? ` — ${selectedOption.dataset.type}` : '';
+            const createdAt = selectedOption.dataset.createdAt;
+            const dateLabel = createdAt ? ` (${new Date(createdAt).toLocaleDateString()})` : '';
+            selectedOption.textContent = `${result.new_title}${typeLabel}${dateLabel}`;
+          }
+
+          if (manageNewTitle) {
+            manageNewTitle.value = result.new_title;
+          }
+
+          setRenameStatus(`✅ Renamed to "${result.new_title}" successfully.`, false);
+
+          renameDocBtn.disabled = false;
+        } catch (error) {
+          console.error('Rename error:', error);
+          setRenameStatus(error.message || 'Rename failed. Please try again.', true);
+          renameDocBtn.disabled = false;
+        } finally {
+          renameDocBtn.textContent = originalButtonText;
+        }
+      });
+    </script>
+</body>
+</html>

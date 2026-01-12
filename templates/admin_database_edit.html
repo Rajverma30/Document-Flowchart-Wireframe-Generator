@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Edit Generated Item</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mini.css/3.0.1/mini-default.min.css">
+    <style>
+        textarea { width: 100%; min-height: 60vh; font-family: monospace; }
+        .meta { font-size: 0.9em; color: #555; }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3cceaa;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .button-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+    </head>
+<body>
+    <header class="sticky">
+        <a href="{{ url_for('admin_database_list') }}" class="button">⬅ Back</a>
+        <h3>Edit Generated Item</h3>
+    </header>
+
+    <main class="container">
+        <div class="meta">
+            <p><strong>ID:</strong> {{ item.id }} | <strong>Type:</strong> {{ item.generation_type }} | <strong>Title:</strong> {{ item.title }} | <strong>Created:</strong> {{ item.created_at }}</p>
+            {% if item.generation_type == 'Document' %}
+                <p><strong>Doc Type:</strong> {{ item.extra.doc_type }}</p>
+            {% endif %}
+        </div>
+
+        <form id="updateForm" method="post" action="{{ url_for('admin_database_update', item_id=item.id) }}">
+            <label for="content">Content</label>
+            <textarea id="content" name="content">{{ item.content }}</textarea>
+            <div style="margin-top: 1rem;" class="button-container">
+                <button type="submit" id="saveBtn" class="primary">
+                    <span id="saveBtnText">Save</span>
+                    <span id="saveLoader" class="loader" style="display:none;"></span>
+                </button>
+                <a href="{{ url_for('admin_database_list') }}" class="button">Cancel</a>
+            </div>
+        </form>
+        <script>
+            const form = document.getElementById('updateForm');
+            const saveBtn = document.getElementById('saveBtn');
+            const saveBtnText = document.getElementById('saveBtnText');
+            const saveLoader = document.getElementById('saveLoader');
+            
+            if (form && saveBtn) {
+                form.addEventListener('submit', function() {
+                    saveBtn.disabled = true;
+                    if (saveBtnText) saveBtnText.textContent = 'Saving...';
+                    if (saveLoader) saveLoader.style.display = 'inline-block';
+                });
+            }
+        </script>
+    </main>
+</body>
+</html>
+
+

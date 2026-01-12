@@ -1,0 +1,352 @@
+Gyansheela - Final draft FRS BRD
+Project Description: No description
+
+1. Introduction
+
+1.1 Purpose
+
+1.1.1 Overview
+The purpose of this Functional Requirements Specification and Business Requirements Document is to define, in precise, measurable, and testable terms, the functional and non functional expectations for the Gyansheela web based Customer Relationship Management platform designed for real estate operations. This section establishes the foundation for the entire document by clarifying the goals, audience, and governance of the specification. It translates stakeholder intent into definitive requirements that guide solution architecture, detailed design, development, testing, training, deployment, and operational support.
+
+1.1.2 What this document achieves
+This document achieves the following outcomes that are essential to project delivery and organizational governance.
+1.1.2.1 It aligns business strategy with solution capabilities by mapping business problems and opportunities to features and controls.
+1.1.2.2 It provides a complete narrative of the user journeys and system behaviors, including nominal paths and exception paths, to support estimations and planning.
+1.1.2.3 It formalizes acceptance criteria so that quality assurance and user acceptance testing can validate outcomes without ambiguity.
+1.1.2.4 It defines a baseline for change control, so that any requested modification can be assessed by its impact on scope, budget, and schedule.
+1.1.2.5 It enhances auditability and compliance by documenting data handling practices, roles and permissions, and activity logging.
+1.1.2.6 It supports maintainability by establishing consistent terminology, data structures at a conceptual level, and interface expectations.
+
+1.1.3 Relationship to other project artifacts
+The Functional Requirements Specification is connected to other project documents and deliverables in the following ways.
+1.1.3.1 It informs the system design specification and architecture decision records, which translate the requirements into technical components and patterns.
+1.1.3.2 It drives the test strategy, test cases, and test data plans, ensuring one to one traceability between requirements and validation steps.
+1.1.3.3 It anchors the product backlog and sprint planning in agile execution by providing clear requirement statements and acceptance criteria.
+1.1.3.4 It supplies the content for user guides, training materials, and operational runbooks that reflect the approved behaviors and workflows.
+1.1.3.5 It provides the baseline for vendor contracts and statements of work where external providers implement portions of the solution.
+
+1.1.4 Document maintenance and lifecycle
+The document adheres to a controlled lifecycle to ensure that content remains accurate and auditable across phases.
+1.1.4.1 Drafting phase. Requirements are gathered, elaborated, and reviewed with stakeholders. Status is Draft.
+1.1.4.2 Baseline phase. Upon sign off by appointed approvers, the version is baselined. Status is Approved.
+1.1.4.3 Change control phase. Any requested modifications are submitted as change requests and evaluated. If approved, the document is updated and re issued at a minor or major version as per the change control workflow.
+1.1.4.4 Archive phase. Superseded versions are archived with traceable references and remain accessible for audit.
+
+1.1.5 Document metadata
+The following table summarizes key metadata for this Functional Requirements Specification.
+
++----------------------------+-------------------------------------------------------------+
+| Field                      | Value                                                       |
++----------------------------+-------------------------------------------------------------+
+| Document title            | Gyansheela Final draft FRS BRD                              |
+| Version                   | 1.1                                                         |
+| Status                    | Draft for review                                            |
+| Prepared by               | Business analysis and product team                          |
+| Reviewed by               | Architecture, development, quality assurance, operations    |
+| Approval authority        | Executive sponsor and steering committee                    |
+| Creation date             | To be confirmed                                             |
+| Last updated              | To be confirmed                                             |
+| Distribution list         | Executive sponsor, project manager, team leads, auditors    |
++----------------------------+-------------------------------------------------------------+
+
+1.1.6 Executive ownership and accountability
+1.1.6.1 The executive sponsor owns the business outcomes and signs off on the baseline scope and subsequent changes that influence budget or schedule.
+1.1.6.2 The product owner prioritizes requirements and manages the scope within the approved budget and delivery milestones.
+1.1.6.3 The project manager governs delivery execution and maintains the master project plan.
+
+1.2 Scope
+
+1.2.1 Scope statement
+The scope of the Gyansheela CRM solution covers end to end processes and data related to real estate project setup, unit and inventory lifecycle, client booking and onboarding, payment schedule administration and receipts, fee and penalty configurations, role based access management, activity logging, and operational and financial reporting. The solution is delivered as a web based application accessible from modern browsers through authenticated access, with integrations to third party providers for communications and document exchange.
+
+1.2.2 In scope functional domains
+The following items are in scope for Version 1.1 of the solution. Each numbered item describes a coherent functional area that will be delivered and validated.
+1.2.2.1 Project and unit type management. Create and manage project master data, define unit types and attributes such as configuration, facing, size, floor, and pricing bands, and maintain master data that is required to publish and transact units.
+1.2.2.2 Inventory management. Provide a centralized and authoritative view of unit availability with real time status transitions such as Available, Blocked, Booked, Cancelled, and Allotted. Include advanced multi criteria filters for fast discovery by project, tower, floor, unit type, area range, orientation, and price range.
+1.2.2.3 Booking and client onboarding. Support end to end booking workflows with applicant and co applicant details, broker association, identity verification, digital photo and signature capture, booking confirmation, and cancellation with applicable penalties and refunds as per policy.
+1.2.2.4 Payment scheduling and ledger management. Configure demand schedules for bookings, calculate and post late fees based on configurable rules, process receipts including partial and advance payments, handle adjustments and reversals under control, and present per customer ledger views with full transaction history.
+1.2.2.5 Reporting and analytics. Provide operational reporting for inventory and bookings, financial reporting for demands, receipts, and late fees, and management summaries for decision making. Reports can be filtered, exported, and are aligned to stakeholder feedback in Version 1.1.
+1.2.2.6 Role and access management. Enforce role based permissions for administrators, finance users, operations users, and brokers where permitted. Ensure granular control of data visibility and operation privileges.
+1.2.2.7 Activity logging and auditability. Maintain immutable, editor specific logs for critical operations such as booking confirmation, cancellation, schedule changes, receipt postings, fee overrides, and user management actions with timestamps and contextual details.
+1.2.2.8 Third party communications. Integrate with external providers for email and SMS notifications and for digital document exchange where required, with traceable message statuses and retry policies.
+
+1.2.3 Out of scope for this version
+The following items are excluded from Version 1.1 and may be revisited in future releases subject to prioritization and approvals.
+1.2.3.1 A full featured external broker portal or dedicated mobile application for external parties.
+1.2.3.2 Advanced marketing automation for campaigns beyond basic notification templates and manual dispatch.
+1.2.3.3 Business intelligence and analytics beyond the specific reports defined in this document.
+1.2.3.4 Comprehensive general ledger integration with enterprise resource planning systems. Export interfaces may be considered as enhancements.
+1.2.3.5 On premises deployment with hardened infrastructure and custom security appliances. The default deployment is a secure web based model.
+
+1.2.4 Version 1.1 enhancements summary
+The following table summarizes the key deltas in Version 1.1 based on stakeholder feedback, including the expected value and the primary user who benefits.
+
++----------------------------------+-----------------------------------------------+-------------------------------+------------------------------+
+| Enhancement                      | Description                                   | Value delivered               | Primary beneficiary          |
++----------------------------------+-----------------------------------------------+-------------------------------+------------------------------+
+| Unit type maintenance            | Create, read, update, delete unit types       | Data quality and master data  | Operations and admin         |
+| Enhanced inventory filters       | Multi criteria discovery and quick filters    | Faster selection and accuracy | Sales and brokers            |
+| Enhanced booking filters         | Retrieval by date, status, broker, applicant  | Operational efficiency        | Admin and finance            |
+| Photo and signature capture      | Digital capture during booking                | Compliance and audit readiness| Admin and compliance         |
+| Specific financial reports       | Demand schedule, receipts, late fees, aging   | Financial clarity             | Finance and management       |
++----------------------------------+-----------------------------------------------+-------------------------------+------------------------------+
+
+1.2.5 Business problem and capability mapping
+The following table connects observed challenges in the current operating model with the capabilities introduced by Gyansheela CRM.
+
++-------------------------------------------+---------------------------------------------------------------+----------------------------------------------+
+| Business problem                           | Capability                                                   | Expected outcome                              |
++-------------------------------------------+---------------------------------------------------------------+----------------------------------------------+
+| Fragmented project and unit master data    | Centralized project and unit type master data                | Single source of truth and fewer errors      |
+| Unreliable visibility of availability      | Real time inventory status transitions and filtering         | Confident and fast allocation decisions      |
+| Manual and error prone booking data        | Guided booking with validations and media capture            | Reduced rework and improved compliance       |
+| Ambiguity in payment and late fee tracking | Configurable demand schedule and ledger with late fees       | Transparent receivables and fewer disputes   |
+| Limited audit and traceability             | Editor specific logs with context and timestamps             | Strong audit trail and accountability        |
+| Disconnected communication flows           | Integration with notification providers and document services| Timely updates and improved experience       |
+| Reporting gaps for finance and operations  | Curated operational and financial reporting                  | Better control and informed decisions        |
++-------------------------------------------+---------------------------------------------------------------+----------------------------------------------+
+
+1.3 Audience
+
+1.3.1 Primary readers and roles
+The intended audience spans business and technology teams who will use, implement, or oversee the solution.
+1.3.1.1 Executive sponsor. Owns business outcomes and approves major scope changes.
+1.3.1.2 Product owner. Prioritizes features, clarifies requirements, and accepts delivery increments.
+1.3.1.3 Project manager. Orchestrates delivery, manages timeline and budget, and coordinates workstreams.
+1.3.1.4 Business analysts. Elaborate requirements, trace acceptance criteria, and support UAT.
+1.3.1.5 Architects and developers. Design and build the solution in alignment with the FRS and non functional constraints.
+1.3.1.6 Quality assurance testers. Build test cases and ensure coverage of acceptance criteria and non functional tests.
+1.3.1.7 Operations and support. Prepare runbooks, monitor environments, and support users after go live.
+1.3.1.8 End users. Perform day to day operations such as inventory management, booking, payments, and reporting.
+
+1.3.2 RACI for core activities
+The following table indicates responsibility assignment for key activities using the R A C I model where R is responsible, A is accountable, C is consulted, I is informed.
+
++---------------------------+--------+--------+--------+--------+
+| Activity                  | R      | A      | C      | I      |
++---------------------------+--------+--------+--------+--------+
+| Requirements sign off     | Product owner | Executive sponsor | Architecture and QA | Stakeholders |
+| Solution design           | Architecture  | Architecture      | Product owner       | QA and Ops   |
+| Implementation            | Development   | Development lead  | Architecture        | QA and Ops   |
+| Testing and UAT           | QA            | Product owner     | Development         | Stakeholders |
+| Deployment                | Dev and Ops   | Project manager   | QA                  | All users    |
+| Change control            | Product owner | Executive sponsor | Dev and QA          | Stakeholders |
++---------------------------+--------+--------+--------+--------+
+
+1.3.3 Communication plan overview
+1.3.3.1 Weekly project status reports will be distributed to the distribution list in section 1.1.5 with progress, risks, and next steps.
+1.3.3.2 Bi weekly requirement review sessions will validate changes and clarify questions with cross functional participation.
+1.3.3.3 Monthly steering meetings will address strategic decisions, funding concerns, and major scope adjustments.
+
+1.4 Business context and problem statement
+
+1.4.1 Real estate operations context
+The Gyansheela CRM is positioned to support the operational cycle typical of real estate developers that manage multiple projects across phases such as planning, pre launch, launch, and handover. The business requires authoritative master data and precise control of inventory release, reservation, and booking workflows. Payments are often scheduled in milestones tied to construction progress or time based plans, and accurate tracking of late fees and adjustments is essential for revenue assurance. Sales, operations, and finance teams interact with the same data in different contexts, which necessitates a system with role based controls and an auditable history of changes.
+
+1.4.2 Problem statement
+1.4.2.1 Master data is fragmented across spreadsheets and ad hoc tools, creating uncertainty in unit availability and price bands.
+1.4.2.2 Booking processes are manual and prone to incomplete data capture, which leads to downstream corrections, refunds, and dissatisfaction.
+1.4.2.3 Payment schedules differ by booking and require consistency and transparency. Late fees are calculated inconsistently when done manually.
+1.4.2.4 Audits require detailed activity history that is often not recorded in legacy tools.
+1.4.2.5 Reporting is delayed and not reconciled to a single authoritative source.
+
+1.4.3 Solution approach
+1.4.3.1 Establish a central, permission controlled system as the single source of truth for all project and unit information.
+1.4.3.2 Define guided workflows for booking and payment management with validations and digital media capture to support compliance.
+1.4.3.3 Provide reporting with filters and exports that align with finance and operations stakeholder needs.
+1.4.3.4 Enable role based access and track editor specific activities to satisfy audit and accountability requirements.
+
+1.5 Constraints and guiding principles
+
+1.5.1 Constraints
+The following constraints are acknowledged and have shaped the requirements documented herein.
+1.5.1.1 The application is web based and must operate on modern browsers with no client installs other than standard plugins as permitted.
+1.5.1.2 Media capture for photos and signatures uses device cameras or connected peripherals where available and must store artifacts securely.
+1.5.1.3 Integrations with external providers will use vetted application programming interfaces. The solution will include fallback and retry for transient errors and will record message status for audit.
+1.5.1.4 Late fee rules are configurable within defined parameters such as simple interest per annum and daily pro rating. Complex compounding will be considered for a future version.
+1.5.1.5 Performance targets are sized for a small to medium business real estate operation. High volume stress scenarios will be validated during user acceptance testing to calibrate performance tuning.
+
+1.5.2 Guiding principles
+1.5.2.1 Single source of truth. All inventory status and booking data resides in the system of record to avoid divergence.
+1.5.2.2 Least privilege. Users only see and perform what their role requires.
+1.5.2.3 Auditability by default. Every critical operation is recorded with user identity and context.
+1.5.2.4 Testability. Each requirement is expressed in a way that can be validated objectively.
+1.5.2.5 Extensibility. Data models and interfaces are defined to support reasonable growth and future features.
+
+1.5.3 Assumptions summary
+The following table lists key assumptions that are relevant to this section and elaborated further in the RAID section of the full document.
+
++----------------------------------------------+---------------------------------------------------------------+---------------------------+
+| Assumption                                   | Description                                                   | Validation approach       |
++----------------------------------------------+---------------------------------------------------------------+---------------------------+
+| Browser compatibility                        | Users operate on modern browsers supported by the solution    | UAT device matrix         |
+| Media capture availability                   | Devices with camera or signature pad are available when needed| Pilot testing and training|
+| Third party gateway stability                | Chosen providers meet uptime service levels                   | SLA review and monitoring |
+| User staffing and training                   | Adequate training and staffing are available at go live       | Training attendance logs  |
+| Data migration readiness                     | Legacy data is prepared and validated before cutover          | Data migration plan       |
++----------------------------------------------+---------------------------------------------------------------+---------------------------+
+
+1.6 High level product overview
+
+1.6.1 Modules and functional areas
+This subsection introduces the major modules that structure the system and the business value associated with each.
+1.6.1.1 Project and unit master. Manage projects, towers, floors, unit types, and attribute catalogs. Value is consistent master data and faster onboarding of new projects.
+1.6.1.2 Inventory. View and manage the status of units with filtering, sorting, and export. Value is transparent availability and fewer allocation conflicts.
+1.6.1.3 Booking. Capture applicant and co applicant details, assign brokers, capture photos and signatures, and confirm or cancel bookings. Value is end to end control from interest to confirmation.
+1.6.1.4 Payment schedules and ledger. Configure demand schedules, compute and apply late fees, post receipts and adjustments, and reconcile balances. Value is revenue assurance and reduced disputes.
+1.6.1.5 Reporting. Produce operational, financial, and compliance reports with filtering and export options. Value is timely decision support.
+1.6.1.6 Administration. Manage roles, users, permissions, activity logs, and configuration settings. Value is secure operations and audit readiness.
+1.6.1.7 Communications. Dispatch emails and text messages for confirmations and reminders and track delivery outcomes. Value is improved client experience and timely updates.
+
+1.6.2 Core data entities overview
+The following conceptual entities are central to the system. Detailed data models are specified in later sections.
+1.6.2.1 Project. Attributes include code, name, location, status, towers, start date, and handover expectations.
+1.6.2.2 Unit type. Attributes include configuration such as one bedroom, two bedroom, area range, facing, and base price band.
+1.6.2.3 Unit. Attributes include unique unit identifier, tower, floor, area, facing, base price, and current status.
+1.6.2.4 Booking. Attributes include booking number, applicant and co applicant details, broker code, unit, booking date, booking amount, and current state.
+1.6.2.5 Demand schedule. Attributes include schedule lines with due date, amount, description, and status.
+1.6.2.6 Receipt. Attributes include receipt number, date, amount, payment method, allocation details, and reference to demands.
+1.6.2.7 Ledger entry. Attributes include entry type such as demand, receipt, fee, reversal, amount, date, and balance after entry.
+1.6.2.8 User. Attributes include role, permissions, and audit references for activity logging.
+
+1.6.3 Example of entity relationships
+An illustrative relationship is as follows. A project contains multiple towers and floors. Each unit belongs to a project and is associated with a unit type. A booking references a single unit and includes links to the applicant and optionally a co applicant. The booking has a demand schedule that creates ledger entries. Receipts are posted against the ledger and may allocate across one or more demands and late fees according to rules.
+
+1.7 Non functional expectations overview
+
+1.7.1 Quality attributes and targets
+The following table provides a high level view of quality expectations to be refined in test plans.
+
++------------------------+-------------------------------------------------------------+-----------------------------+
+| Attribute              | Target                                                      | Measurement                 |
++------------------------+-------------------------------------------------------------+-----------------------------+
+| Performance            | Inventory search under two seconds for typical filters      | Response time under load    |
+| Availability           | Uptime of ninety nine percent monthly excluding windows     | Provider monitoring reports |
+| Security               | Role based controls, encryption at rest and in transit      | Security testing results    |
+| Auditability           | Immutable logs with editor identity and context             | Audit sample verification   |
+| Usability              | New user can complete a booking in under fifteen minutes    | UAT task timing             |
+| Scalability            | Support growth to double current data volume without redesign| Load testing                |
+| Maintainability        | Configuration for schedules and fees without code change    | Config change test          |
++------------------------+-------------------------------------------------------------+-----------------------------+
+
+1.7.2 Data protection and privacy
+1.7.2.1 Personal data such as applicant name, phone, email, address, photos, and signatures is classified as sensitive and must be protected.
+1.7.2.2 Access to sensitive data is restricted to authorized roles. Views and exports adhere to the principle of least privilege.
+1.7.2.3 Logs that include references to sensitive actions will store non sensitive context and reference identifiers. Full artifacts are stored in secure repositories with access control.
+
+1.7.3 Data classification and retention
+The following table summarizes data classification and default retention guidance to be finalized with legal and compliance teams.
+
++-------------------------+---------------------------+---------------------------+-------------------------------------+
+| Data category           | Classification            | Default retention         | Notes                               |
++-------------------------+---------------------------+---------------------------+-------------------------------------+
+| Applicant identification| Sensitive personal data   | Seven years post closure  | Aligns with audit requirements      |
+| Photos and signatures   | Sensitive personal data   | Seven years post closure  | Secure storage with access control  |
+| Booking records         | Confidential               | Ten years                 | Legal and tax obligations           |
+| Payment records         | Confidential and financial | Ten years                 | Compliance and revenue assurance    |
+| Activity logs           | Confidential               | Seven years               | Audit trail for accountability      |
+| Notifications           | Internal                   | Two years                 | Includes delivery metadata          |
++-------------------------+---------------------------+---------------------------+-------------------------------------+
+
+1.8 Compliance, standards, and audit readiness
+
+1.8.1 Applicable policies and standards
+1.8.1.1 Data privacy obligations and consent management practices as required by local regulations must be observed.
+1.8.1.2 Security best practices including encryption in transit and at rest must be used for sensitive data and documents.
+1.8.1.3 Access control policies must enforce strong authentication and periodic review of user permissions.
+1.8.1.4 Logging standards must ensure that each critical operation is traceable to a user and a timestamp with sufficient context to reconstruct events.
+1.8.1.5 Reporting that supports financial reconciliation must match or exceed audit expectations for accuracy and completeness.
+
+1.8.2 Audit evidence considerations
+1.8.2.1 Booking confirmation and cancellation require an auditable record including who performed the action, when, and with what data set.
+1.8.2.2 Fee overrides and schedule changes require justification comments captured in the workflow and visible in the audit log.
+1.8.2.3 Exports and reports used for external filing require version control of templates and formulae to ensure repeatability.
+
+1.9 Change control and document governance
+
+1.9.1 Change request workflow
+1.9.1.1 Initiation. A change request is raised with a unique identifier, a statement of need, acceptance criteria, and impact analysis section placeholders.
+1.9.1.2 Triage. The product owner and project manager assess priority and route for analysis.
+1.9.1.3 Analysis. The business analyst and architecture team identify impacts on scope, cost, schedule, and quality.
+1.9.1.4 Decision. The steering committee or delegated authority approves, defers, or rejects the change.
+1.9.1.5 Implementation. Approved changes are scheduled, implemented, tested, and documented.
+1.9.1.6 Baseline update. The document version is incremented and a change log entry is added.
+
+1.9.2 Change log template
+The following table illustrates the structure of the change log section maintained with this document.
+
++-----------+------------+---------------------------+-----------------------------+-----------------------------+
+| Version   | Date       | Summary of change         | Author                      | Approver                    |
++-----------+------------+---------------------------+-----------------------------+-----------------------------+
+| 1.0       | To be set  | Initial baseline          | Business analysis team      | Executive sponsor           |
+| 1.1       | To be set  | Enhancements for V1.1     | Product and BA team         | Steering committee          |
++-----------+------------+---------------------------+-----------------------------+-----------------------------+
+
+1.9.3 Traceability approach
+1.9.3.1 Each requirement is assigned a unique identifier that appears in design, development tasks, and test cases to ensure end to end traceability.
+1.9.3.2 Acceptance criteria are linked to test cases, and test results are linked to the release note for audit.
+1.9.3.3 Deviations from requirements are documented as known issues or future enhancements with clear rationale.
+
+1.10 Examples and usage scenarios
+
+1.10.1 Scenario one booking with photo and signature capture
+1.10.1.1 A walk in client expresses interest in a two bedroom unit in Project A. The admin opens the inventory module and sets filters to Project A, two bedroom, area range of nine hundred to one thousand one hundred square feet, availability status of Available, and price band within the expected budget.
+1.10.1.2 The system returns a list in under two seconds. The admin selects a suitable unit and starts the booking workflow.
+1.10.1.3 The system prompts for applicant and co applicant details, validates required fields, and checks for duplicate records by phone and identification number. A potential duplicate warning appears if a match is found.
+1.10.1.4 The system activates the device camera to capture the applicant photo and launches a signature pad to record the signature. The admin confirms that the captures are legible and saves them.
+1.10.1.5 The booking amount is entered and a receipt number is generated when the payment is confirmed. The system creates the booking record, stores all artifacts, logs the action with the current user identity, and sends an email and text notification to the applicant with booking details.
+1.10.1.6 If the notification provider is temporarily unavailable, the system retries according to the configured policy and records the delivery status. The booking process is not blocked by a notification failure.
+
+1.10.2 Scenario two late fee application on overdue demand
+1.10.2.1 A demand for two hundred thousand due on ten August remains unpaid on twenty August. The late fee rule is simple interest at eighteen percent per annum with daily pro rating.
+1.10.2.2 The system computes the late fee for ten days. The formula is principal times annual rate divided by three hundred sixty five times number of days. The computed fee is nine hundred eighty six.
+1.10.2.3 The ledger reflects the overdue principal and the accrued late fee as separate entries. A reminder notification is prepared and marked for dispatch.
+1.10.2.4 A partial payment of fifty thousand is posted on twenty two August. According to allocation rules configured to prioritize fees first, the system allocates nine hundred eighty six to late fees and the remaining forty nine thousand and fourteen to the principal, updating the outstanding balance and the next demand.
+
+1.10.3 Scenario three role based access for brokers and admins
+1.10.3.1 A broker signs in and can view available units and initiate a booking pre registration by entering applicant information. The broker cannot finalize the booking nor configure the demand schedule.
+1.10.3.2 An admin signs in and can finalize bookings, override fees within policy constraints, post payments, and access financial reports. Every critical action is logged with the editor identity, timestamp, and context including the unit and booking identifiers.
+1.10.3.3 If a broker attempts an unauthorized operation, the system displays a permission error and logs the attempt for monitoring.
+
+1.10.4 Scenario four inventory correction with audit trace
+1.10.4.1 An operations user discovers that a unit is marked as Blocked due to a hold that has expired. The user navigates to the inventory record and changes the status from Blocked to Available with a reason code of Hold expired.
+1.10.4.2 The system validates that the unit is not associated with an active booking and confirms the status change. An activity log entry is created with the user identity, the old and new status, reason code, and timestamp.
+1.10.4.3 A report for daily inventory status changes includes this event with a link to the detailed log entry, allowing supervisors to review changes.
+
+1.10.5 Scenario five external notification fallback
+1.10.5.1 The system attempts to send a booking confirmation email and text message. The email provider returns success while the text message gateway timeouts.
+1.10.5.2 The system records the email as delivered and queues the text message for retry using exponential backoff. If the text message ultimately fails, the system flags the booking for manual follow up and displays an alert to the operations dashboard.
+
+1.11 Definitions and terminology used in this section
+
+1.11.1 Key terms
+1.11.1.1 Applicant refers to the primary customer who books a unit.
+1.11.1.2 Co applicant refers to an optional secondary customer associated with the booking.
+1.11.1.3 Broker refers to a channel partner who may initiate pre registrations and is associated with bookings for commission tracking in future versions.
+1.11.1.4 Demand schedule refers to the list of payment milestones for a booking.
+1.11.1.5 Ledger refers to the chronological list of financial entries including demands, receipts, fees, adjustments, and reversals associated with a booking.
+1.11.1.6 Activity log refers to the immutable record of significant user actions captured with identity, timestamps, and context.
+
+1.11.2 Abbreviations
+1.11.2.1 FRS refers to Functional Requirements Specification.
+1.11.2.2 UAT refers to User Acceptance Testing.
+1.11.2.3 SLA refers to Service Level Agreement.
+1.11.2.4 API refers to Application Programming Interface.
+
+1.12 Preliminary risks and mitigations at the introduction stage
+While the detailed RAID is presented later, the following items are noted at this stage to frame planning.
+1.12.1 Data quality risk. Legacy master data may be inconsistent. Mitigation is to include a data profiling and cleansing activity before cutover.
+1.12.2 Training risk. Users may not adopt new workflows. Mitigation is to conduct role specific training and provide go live floor support.
+1.12.3 Integration risk. Third party gateway limits or downtime may affect notifications. Mitigation is to implement retry, fallback channels, and clear observability.
+
+1.13 Acceptance of this section
+Approval of this section indicates agreement on the fundamental purpose, scope, principles, and governance of the document. Subsequent sections build on this foundation to define detailed requirements, acceptance criteria, and delivery expectations for the Gyansheela CRM Version 1.1 release.
+
+1.14 Summary of how this section supports delivery planning
+1.14.1 Scope and objectives are documented clearly to avoid misunderstandings that cause rework.
+1.14.2 Stakeholders and governance are identified to speed decision making and approvals.
+1.14.3 Quality expectations and audit needs are defined early to embed non functional requirements into design and testing.
+1.14.4 Example scenarios demonstrate the intended behavior and support user training and test case design.
+
+1.15 Concluding note
+The introduction articulates the system mission, the product modules, the actors, and the principles that guide design and delivery. It sets the expectations for what Gyansheela CRM will achieve in Version 1.1 and how the project team will collaborate to deliver a secure, auditable, and user friendly solution. Subsequent sections provide deeper detail on business goals, executive summary, glossary, scope, success criteria, current and target states, RAID, user personas, business rules with acceptance criteria, addon features, financial terms, deliverables, and payment details.

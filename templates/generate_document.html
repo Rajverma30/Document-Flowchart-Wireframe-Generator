@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generate Document</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #2BAAD8 0%, #213C67 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .container {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      max-width: 500px;
+      width: 100%;
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: fadeIn 0.6s ease-out;
+      position: relative;
+    }
+
+    .form-container::before {
+      content: 'GT DOC';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      font-size: 3rem;
+      font-weight: bold;
+      color: rgba(60, 206, 170, 0.1);
+      z-index: 0;
+      pointer-events: none;
+      letter-spacing: 6px;
+    }
+
+    h2 {
+      color: white;
+      text-align: center;
+      margin-bottom: 2rem;
+      font-weight: 700;
+      font-size: 2rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: white;
+      font-size: 1rem;
+    }
+
+    input[type="text"],
+    textarea,
+    select,
+    input[type="file"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      box-sizing: border-box;
+      transition: all 0.3s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #3cceaa;
+      box-shadow: 0 0 8px rgba(60, 206, 170, 0.5);
+      outline: none;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 50px;
+    }
+
+    input[type="submit"] {
+      background: linear-gradient(45deg, #2BAAD8, #213C67);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1rem 0;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(60, 206, 170, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(60, 206, 170, 0.6);
+    }
+
+    input[type="submit"]:disabled {
+      background: rgba(255, 255, 255, 0.2);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3cceaa;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .note {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .manage-section {
+      margin-top: 2.5rem;
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .manage-section h3 {
+      color: white;
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+
+    .manage-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .manage-row select,
+    .manage-row input[type="text"] {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .manage-row button {
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(45deg, #3cceaa, #2BAAD8);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .manage-row button:disabled {
+      background: rgba(255, 255, 255, 0.3);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .manage-row button:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(43, 170, 216, 0.45);
+    }
+
+    .rename-status {
+      margin-top: 0.5rem;
+      display: none;
+      text-align: left;
+      font-size: 0.9rem;
+      color: #e0f7ff;
+    }
+
+    .error {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    /* Simple Mic Button */
+    .mic-btn {
+      position: absolute;
+      right: 15px;
+      top: 10px;
+      /* For title */
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      z-index: 1;
+    }
+
+    .mic-btn.mic-desc {
+      /* For description */
+      top: 12px;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    .mic-btn.recording {
+      background: rgba(255, 0, 0, 0.3);
+      color: red;
+      border-color: red;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="logo">🤖 GT DOC</div>
+    <div class="nav-links">
+      <span
+        style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px; font-weight: bold;">
+        💳 Credits: {{ session.get('user_credits', 0) }}
+      </span>
+      <a href="/">🏠 Home</a>
+      <a href="/generate_flowchart">📊 Flowcharts</a>
+      <a href="/generate_wireframe">🎨 Wireframes</a>
+      <a href="/logout">🚪 Logout</a>
+    </div>
+  </div>
+  <div class="container">
+    <div class="form-container">
+      <h2>📄 Generate Document</h2>
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+      <form id="docForm" action="{{ url_for('generate_document_route') }}" method="post" enctype="multipart/form-data">
+        <label for="title">Title (Optional):</label>
+        <div style="position: relative;">
+          <input type="text" id="title" name="title"
+            placeholder="Enter document title (auto-generated if file uploaded)" />
+          <button type="button" id="micBtnTitle" class="mic-btn" title="Voice input">🎙</button>
+        </div>
+        <label for="description">Description (Optional):</label>
+        <div style="position: relative;">
+          <textarea id="description" name="description" rows="1"
+            placeholder="Enter document description (auto-generated if file uploaded)"></textarea>
+          <button type="button" id="micBtnDesc" class="mic-btn mic-desc" title="Voice input">🎙</button>
+        </div>
+        <label for="doc_type">Document Type:</label>
+        <div style="display: flex; gap: 10px; width: 100%;">
+          <select id="doc_type1" name="doc_type" required style="width: 50%;">
+            <option value="">Select Document Type</option>
+            <option value="BRD">BRD</option>
+            <option value="Project Overview">Project Overview</option>
+            <option value="SRS">SRS</option>
+            <option value="FRS">FRS</option>
+          </select>
+
+          <select id="doc_type2" name="base_document_id" style="width: 50%;">
+            <option value="">Select available Document (Optional)</option>
+          </select>
+        </div>
+
+        <label for="file">Upload Document File (Optional):</label>
+        <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt" />
+        <div style="position: relative; display: flex; align-items: center; gap: 10px;">
+          <input type="submit" id="submitBtn" value="Generate Document" />
+          <span id="docLoader" class="loader" style="display:none;"></span>
+          <span id="docLoaderText" style="display:none; color: white; font-weight: 600;">Generating Document...</span>
+        </div>
+      </form>
+      <div class="note">
+        💡 If you upload a file without title/description, AI will auto-generate them based on content!
+      </div>
+
+      <div class="manage-section">
+        <h3>🛠 Manage Saved Documents</h3>
+        <p style="color: rgba(255,255,255,0.8); margin-top: 0; margin-bottom: 1rem;">
+          Rename your stored documents here. Updated names will immediately reflect in the dropdowns above.
+        </p>
+        <div class="manage-row">
+          <select id="manageDocType">
+            <option value="">Select Document Type</option>
+            <option value="Project Overview">Project Overview</option>
+            <option value="BRD">BRD</option>
+            <option value="SRS">SRS</option>
+            <option value="FRS">FRS</option>
+          </select>
+          <select id="manageDocSelect" disabled>
+            <option value="">Select Document</option>
+          </select>
+        </div>
+        <div class="manage-row">
+          <input type="text" id="manageNewTitle" placeholder="Enter new title" disabled />
+          <button type="button" id="renameDocBtn" disabled>Rename Document</button>
+        </div>
+        <div id="renameStatus" class="rename-status"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Dependency mapping: which previous doc type to show
+    // BRD -> Project Overview docs
+    // FRS -> BRD docs
+    // SRS -> FRS docs
+    const typeDependencies = {
+      'BRD': 'Project Overview',
+      'FRS': 'BRD',
+      'SRS': 'FRS',
+      'Project Overview': 'Project Overview' 
+    };
+
+    // Event listener for first select change
+    document.getElementById('doc_type1').addEventListener('change', async function() {
+      const selectedType = this.value;
+      const secondSelect = document.getElementById('doc_type2');
+      
+      // Clear second select
+      secondSelect.innerHTML = '<option value="">Loading...</option>';
+      secondSelect.disabled = true;
+      
+      if (!selectedType || !typeDependencies[selectedType]) {
+        secondSelect.innerHTML = '<option value="">No base document required</option>';
+        secondSelect.disabled = true;
+        return;
+      }
+      
+      const prevType = typeDependencies[selectedType];
+      try {
+        const response = await fetch(`/api/available_documents?doc_type=${encodeURIComponent(prevType)}`);
+        const docs = await response.json();
+        
+        secondSelect.innerHTML = '<option value="">Select available Document (Optional)</option>';
+        if (docs && docs.length > 0) {
+          docs.forEach(doc => {
+            const option = document.createElement('option');
+            option.value = doc.id;
+            const typeSuffix = doc.type ? ` — ${doc.type}` : '';
+            option.textContent = `${doc.title}${typeSuffix} (${new Date(doc.created_at).toLocaleDateString()})`;
+            secondSelect.appendChild(option);
+          });
+          secondSelect.disabled = false;
+        } else {
+          secondSelect.innerHTML = '<option value="">No available documents found</option>';
+          secondSelect.disabled = true;
+        }
+      } catch (error) {
+        console.error('Error fetching documents:', error);
+        secondSelect.innerHTML = '<option value="">Error loading documents</option>';
+        secondSelect.disabled = true;
+      }
+    });
+
+    // Loader on submit button
+    const form = document.getElementById('docForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const docLoader = document.getElementById('docLoader');
+    const docLoaderText = document.getElementById('docLoaderText');
+    form.addEventListener('submit', function() {
+      submitBtn.disabled = true;
+      submitBtn.value = 'Generating...';
+      if (docLoader) docLoader.style.display = 'inline-block';
+      if (docLoaderText) docLoaderText.style.display = 'inline-block';
+    });
+
+    const manageDocType = document.getElementById('manageDocType');
+    const manageDocSelect = document.getElementById('manageDocSelect');
+    const manageNewTitle = document.getElementById('manageNewTitle');
+    const renameDocBtn = document.getElementById('renameDocBtn');
+    const renameStatus = document.getElementById('renameStatus');
+
+    const resetRenameControls = () => {
+      if (manageDocSelect) {
+        manageDocSelect.innerHTML = '<option value="">Select Document</option>';
+        manageDocSelect.disabled = true;
+      }
+      if (manageNewTitle) {
+        manageNewTitle.value = '';
+        manageNewTitle.disabled = true;
+      }
+      if (renameDocBtn) {
+        renameDocBtn.disabled = true;
+      }
+    };
+
+    const setRenameStatus = (message, isError = false) => {
+      if (!renameStatus) return;
+      renameStatus.style.display = message ? 'block' : 'none';
+      renameStatus.textContent = message || '';
+      renameStatus.style.color = isError ? '#ffb3b3' : '#e0f7ff';
+    };
+
+    const populateManageSelect = async (docType) => {
+      if (!manageDocSelect) return;
+      setRenameStatus('');
+      resetRenameControls();
+      if (!docType) {
+        return;
+      }
+      manageDocSelect.innerHTML = '<option value="">Loading...</option>';
+      try {
+        const response = await fetch(`/api/available_documents?doc_type=${encodeURIComponent(docType)}`);
+        const docs = await response.json();
+        manageDocSelect.innerHTML = '<option value="">Select Document</option>';
+        if (Array.isArray(docs) && docs.length > 0) {
+          docs.forEach(doc => {
+            const option = document.createElement('option');
+            option.value = doc.id;
+            option.dataset.title = doc.title;
+            option.dataset.createdAt = doc.created_at;
+            option.dataset.type = doc.type || '';
+            const typeSuffix = doc.type ? ` — ${doc.type}` : '';
+            const datePart = doc.created_at ? ` (${new Date(doc.created_at).toLocaleDateString()})` : '';
+            option.textContent = `${doc.title}${typeSuffix}${datePart}`;
+            manageDocSelect.appendChild(option);
+          });
+          manageDocSelect.disabled = false;
+        } else {
+          manageDocSelect.innerHTML = '<option value="">No documents found</option>';
+          manageDocSelect.disabled = true;
+        }
+      } catch (error) {
+        console.error('Error loading documents for rename:', error);
+        manageDocSelect.innerHTML = '<option value="">Error loading documents</option>';
+        manageDocSelect.disabled = true;
+        setRenameStatus('Failed to load documents. Please try again later.', true);
+      }
+    };
+
+    manageDocType?.addEventListener('change', (event) => {
+      const docType = event.target.value;
+      populateManageSelect(docType);
+    });
+
+    manageDocSelect?.addEventListener('change', () => {
+      const hasSelection = !!manageDocSelect.value;
+      if (manageNewTitle) {
+        manageNewTitle.disabled = !hasSelection;
+        manageNewTitle.value = hasSelection ? (manageDocSelect.selectedOptions[0]?.dataset.title || '') : '';
+      }
+      if (renameDocBtn) {
+        renameDocBtn.disabled = !hasSelection || !(manageNewTitle?.value.trim());
+      }
+      setRenameStatus('');
+    });
+
+    manageNewTitle?.addEventListener('input', () => {
+      if (renameDocBtn) {
+        renameDocBtn.disabled = !manageDocSelect?.value || !manageNewTitle.value.trim();
+      }
+    });
+
+    renameDocBtn?.addEventListener('click', async () => {
+      const docId = manageDocSelect?.value;
+      const newTitle = manageNewTitle?.value.trim();
+      if (!docId || !newTitle) {
+        setRenameStatus('Please select a document and enter a new title.', true);
+        return;
+      }
+
+      setRenameStatus('Renaming document...', false);
+      const originalButtonText = renameDocBtn.textContent;
+      renameDocBtn.disabled = true;
+      renameDocBtn.textContent = 'Renaming...';
+      try {
+        const response = await fetch(`/api/documents/${docId}/rename`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ new_title: newTitle })
+        });
+
+        if (!response.ok) {
+          const errorPayload = await response.json().catch(() => ({}));
+          const message = errorPayload.error || 'Rename failed.';
+          throw new Error(message);
+        }
+
+        const result = await response.json();
+        const selectedOption = manageDocSelect?.selectedOptions[0];
+        if (selectedOption) {
+          selectedOption.dataset.title = result.new_title;
+          const typeLabel = selectedOption.dataset.type ? ` — ${selectedOption.dataset.type}` : '';
+          const createdAt = selectedOption.dataset.createdAt;
+          const dateLabel = createdAt ? ` (${new Date(createdAt).toLocaleDateString()})` : '';
+          selectedOption.textContent = `${result.new_title}${typeLabel}${dateLabel}`;
+        }
+
+        if (manageNewTitle) {
+          manageNewTitle.value = result.new_title;
+        }
+
+        setRenameStatus(`✅ Renamed to "${result.new_title}" successfully.`, false);
+
+        const primaryDocType = document.getElementById('doc_type1')?.value;
+        if (primaryDocType && typeDependencies[primaryDocType] === manageDocType?.value) {
+          document.getElementById('doc_type1').dispatchEvent(new Event('change'));
+        }
+
+        renameDocBtn.disabled = false;
+      } catch (error) {
+        console.error('Rename error:', error);
+        setRenameStatus(error.message || 'Rename failed. Please try again.', true);
+        renameDocBtn.disabled = false;
+      } finally {
+        renameDocBtn.textContent = originalButtonText;
+      }
+    });
+
+    let recognition;
+    let listening = false;
+    let currentInput = null;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.continuous = true; // Ongoing recording
+      recognition.interimResults = true; // Real-time partial results
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = () => {
+        console.log('🎤 Recording started...');
+        document.querySelectorAll('.mic-btn').forEach(btn => btn.classList.add("recording"));
+      };
+
+      recognition.onerror = (event) => {
+        console.error('🎤 Error:', event.error);
+        alert(`Speech recognition error: ${event.error}. Check mic permission or try Chrome.`);
+        document.querySelectorAll('.mic-btn').forEach(btn => btn.classList.remove("recording"));
+        listening = false;
+        currentInput = null;
+      };
+
+      recognition.onend = () => {
+        console.log('🎤 Recording ended.');
+        document.querySelectorAll('.mic-btn').forEach(btn => btn.classList.remove("recording"));
+        listening = false;
+        currentInput = null;
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            // Partial results for real-time
+            console.log('Partial:', event.results[i][0].transcript);
+          }
+        }
+        if (finalTranscript && currentInput) {
+          currentInput.value = finalTranscript;
+          console.log('🎤 Transcribed:', finalTranscript);
+        }
+      };
+
+      // Title mic
+      document.getElementById("micBtnTitle").addEventListener("click", () => {
+        currentInput = document.getElementById("title");
+        toggleRecognition();
+      });
+
+      // Description mic
+      document.getElementById("micBtnDesc").addEventListener("click", () => {
+        currentInput = document.getElementById("description");
+        toggleRecognition();
+      });
+
+      function toggleRecognition() {
+        if (!listening) {
+          recognition.start();
+          listening = true;
+        } else {
+          recognition.stop();
+          listening = false;
+        }
+      }
+    } else {
+      // Hide mics and show message
+      document.querySelectorAll('.mic-btn').forEach(btn => btn.style.display = 'none');
+      const formContainer = document.querySelector('.form-container');
+      const note = document.createElement('p');
+      note.style.color = 'white';
+      note.style.textAlign = 'center';
+      note.style.fontSize = '0.9rem';
+      note.style.marginTop = '1rem';
+      note.textContent = '🎤 Voice input not supported in this browser. Use Chrome for best results! 😊';
+      formContainer.appendChild(note);
+      console.log('Speech Recognition not supported.');
+    }
+  </script>
+</body>
+
+</html>

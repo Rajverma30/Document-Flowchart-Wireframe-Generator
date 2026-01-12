@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generate Flowchart</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #2BAAD8 0%, #213C67 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .logo {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .container {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    .form-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      max-width: 500px;
+      width: 100%;
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: fadeIn 0.6s ease-out;
+      position: relative;
+    }
+    
+    .form-container::before {
+      content: 'GT DOC';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      font-size: 3rem;
+      font-weight: bold;
+      color: rgba(60, 206, 170, 0.1);
+      z-index: 0;
+      pointer-events: none;
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 6px;
+    }
+    
+    h2 {
+      color: white;
+      margin-bottom: 2rem;
+      font-weight: 700;
+      font-size: 2rem;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    label {
+      color: white;
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+      text-align: left;
+    }
+    
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      margin-bottom: 1.5rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      box-sizing: border-box;
+      transition: all 0.3s;
+    }
+    
+    input[type="text"]:focus, textarea:focus {
+      border-color: #3cceaa;
+      box-shadow: 0 0 8px rgba(60, 206, 170, 0.5);
+      outline: none;
+      background: white;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    
+    input[type="submit"] {
+       background: linear-gradient(45deg, #2BAAD8, #213C67);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1rem 0;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(60, 206, 170, 0.4);
+    }
+    
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(60, 206, 170, 0.6);
+    }
+    
+    .or-divider {
+      margin: 1.5rem 0;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      position: relative;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .or-divider::before {
+      left: 0;
+    }
+    
+    .or-divider::after {
+      right: 0;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-direction: column;
+    }
+    
+    .button-group input[type="submit"] {
+      margin-bottom: 0.5rem;
+    }
+
+    /* random button removed */
+
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3cceaa;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🤖 GT DOC</div>
+    <div class="nav-links">
+      <span style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px; font-weight: bold;">
+        💳 Credits: {{ session.get('user_credits', 0) }}
+      </span>
+      <a href="/">🏠 Home</a>
+      <a href="/generate_document">📄 Documents</a>
+      <a href="/generate_wireframe">🎨 Wireframes</a>
+      <a href="/logout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="form-container">
+      <h2>📊 Generate Flowchart</h2>
+      {% if error %}
+      <div style="background: #ff6b6b; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;">
+        {{ error }}
+      </div>
+      {% endif %}
+      <form id="flowForm" action="{{ url_for('generate_flowchart_route') }}" method="post" enctype="multipart/form-data">
+        <label for="title">Flowchart Title (Optional):</label>
+        <input type="text" id="title" name="title" placeholder="e.g., User Login Process" />
+        
+        <label for="description">Description (Optional):</label>
+        <textarea id="description" name="description" placeholder="Describe the process you want to visualize..."></textarea>
+        
+        <label for="frs_document">Select Available FRS (Optional):</label>
+        <select id="frs_document" name="frs_document_id" style="width: 100%; margin-bottom: 1.5rem; padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 1rem; background: rgba(255, 255, 255, 0.9); color: #333; box-sizing: border-box;">
+          <option value="">Select available FRS (Optional)</option>
+        </select>
+        
+        <div class="or-divider">OR</div>
+
+        <label for="file">Upload Document File (Optional):</label>
+        <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt" />
+        
+        <div class="button-group" style="display: flex; align-items: center; gap: 10px;">
+          <input id="flowSubmit" type="submit" value="Generate Flowchart" />
+          <span id="flowLoader" class="loader" style="display:none;"></span>
+          <span id="flowLoaderText" style="display:none; color: white; font-weight: 600;">Generating Flowchart...</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Load FRS documents on page load
+    const frsSelect = document.getElementById('frs_document');
+    
+    async function loadFRSDocuments() {
+      if (!frsSelect) return;
+      
+      frsSelect.innerHTML = '<option value="">Loading FRS documents...</option>';
+      frsSelect.disabled = true;
+      
+      try {
+        const response = await fetch('/api/available_documents?doc_type=FRS');
+        const docs = await response.json();
+        
+        frsSelect.innerHTML = '<option value="">Select available FRS (Optional)</option>';
+        if (docs && Array.isArray(docs) && docs.length > 0) {
+          docs.forEach(doc => {
+            const option = document.createElement('option');
+            option.value = doc.id;
+            const typeSuffix = doc.type ? ` — ${doc.type}` : '';
+            const datePart = doc.created_at ? ` (${new Date(doc.created_at).toLocaleDateString()})` : '';
+            option.textContent = `${doc.title}${typeSuffix}${datePart}`;
+            frsSelect.appendChild(option);
+          });
+          frsSelect.disabled = false;
+        } else {
+          frsSelect.innerHTML = '<option value="">No FRS documents found</option>';
+          frsSelect.disabled = true;
+        }
+      } catch (error) {
+        console.error('Error fetching FRS documents:', error);
+        frsSelect.innerHTML = '<option value="">Error loading FRS documents</option>';
+        frsSelect.disabled = true;
+      }
+    }
+    
+    // Load FRS documents when page loads
+    if (frsSelect) {
+      loadFRSDocuments();
+    }
+    
+    // Loader on flowchart submit
+    const flowForm = document.getElementById('flowForm');
+    const flowSubmit = document.getElementById('flowSubmit');
+    const flowLoader = document.getElementById('flowLoader');
+    const flowLoaderText = document.getElementById('flowLoaderText');
+    if (flowForm && flowSubmit) {
+      flowForm.addEventListener('submit', function() {
+        flowSubmit.disabled = true;
+        flowSubmit.value = 'Generating...';
+        if (flowLoader) flowLoader.style.display = 'inline-block';
+        if (flowLoaderText) flowLoaderText.style.display = 'inline-block';
+      });
+    }
+  </script>
+</body>
+</html>
